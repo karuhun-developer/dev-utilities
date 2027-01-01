@@ -1,0 +1,208 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Fill PDF Form"
+	description="Fill text fields, checkboxes, dropdowns, and radio buttons in a PDF form and download a copy. Free, local, no upload."
+	keywords="fill pdf form, isi formulir pdf, fillable pdf, edit pdf form, free pdf tools"
+>
+	<div class="tool-page" x-data="fillPdfFormTool">
+		<ToolHeader
+			code="PDF"
+			group="Edit and sign"
+			title="Fill PDF Form"
+			lede="Open a fillable PDF and type into its text fields, tick checkboxes, and choose options. Keep the fields editable or flatten them into the page when you download."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF form here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Fields are read and filled in this browser tab.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="fill-file-title">
+				<div class="panel-head">
+					<h2 id="fill-file-title" class="panel-title">Form fields</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span x-show="!loading">&middot;</span>
+							<span x-show="!loading" x-text="fieldCountLabel"></span>
+							<span x-show="loading">Reading fields</span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading"></span>
+				</div>
+
+				<div class="notice" x-show="formNote" style="margin-top: 16px" x-text="formNote"></div>
+
+				<div class="form-fields" x-show="fields.length > 0">
+					<template x-for="(field, index) in fields" :key="field.name">
+						<div class="field" :data-field="field.name">
+							<label class="field-label" :for="'fill-field-' + index" x-text="labelFor(field.name)"></label>
+							<div class="field-flags" x-show="field.required || field.readOnly">
+								<span class="field-flag" x-show="field.required">Required</span>
+								<span class="field-flag" x-show="field.readOnly">Read only</span>
+							</div>
+
+							<template x-if="field.type === 'text' && field.multiline">
+								<textarea
+									class="textarea textarea--compact"
+									:id="'fill-field-' + index"
+									rows="3"
+									:maxlength="field.maxLength || null"
+									:disabled="field.readOnly"
+									x-model="field.value"
+									@input="onFieldInput()"
+								></textarea>
+							</template>
+
+							<template x-if="field.type === 'text' && !field.multiline">
+								<input
+									class="input"
+									type="text"
+									:id="'fill-field-' + index"
+									:maxlength="field.maxLength || null"
+									:disabled="field.readOnly"
+									x-model="field.value"
+									@input="onFieldInput()"
+								/>
+							</template>
+
+							<template x-if="field.type === 'checkbox'">
+								<label class="checkbox-row">
+									<input
+										type="checkbox"
+										:id="'fill-field-' + index"
+										:disabled="field.readOnly"
+										x-model="field.checked"
+										@change="onFieldInput()"
+									/>
+									<span>Checked</span>
+								</label>
+							</template>
+
+							<template x-if="field.type === 'select'">
+								<select
+									class="select"
+									:id="'fill-field-' + index"
+									:disabled="field.readOnly"
+									x-model="field.value"
+									@change="onFieldInput()"
+								>
+									<option value="">Not selected</option>
+									<template x-for="option in field.options" :key="option">
+										<option :value="option" x-text="option"></option>
+									</template>
+								</select>
+							</template>
+
+							<template x-if="field.type === 'radio'">
+								<div class="option-list" role="radiogroup" :aria-label="labelFor(field.name)">
+									<label class="checkbox-row" x-show="field.options.length === 0">
+										<span>No options available</span>
+									</label>
+									<template x-for="option in field.options" :key="option">
+										<label class="checkbox-row">
+											<input
+												type="radio"
+												:name="'fill-radio-' + index"
+												:value="option"
+												:disabled="field.readOnly"
+												:checked="field.value === option"
+												@change="field.value = option; onFieldInput()"
+											/>
+											<span x-text="option"></span>
+										</label>
+									</template>
+								</div>
+							</template>
+
+							<template x-if="field.type === 'multiselect'">
+								<div class="option-list">
+									<label class="checkbox-row" x-show="field.options.length === 0">
+										<span>No options available</span>
+									</label>
+									<template x-for="option in field.options" :key="option">
+										<label class="checkbox-row">
+											<input
+												type="checkbox"
+												:disabled="field.readOnly"
+												:checked="field.selected.includes(option)"
+												@change="toggleOption(field, option, $event.target.checked)"
+											/>
+											<span x-text="option"></span>
+										</label>
+									</template>
+								</div>
+							</template>
+						</div>
+					</template>
+				</div>
+
+				<label class="checkbox-row" x-show="fields.length > 0" style="margin-top: 8px">
+					<input type="checkbox" x-model="flatten" @change="onFieldInput()" :disabled="processing" />
+					<span>Flatten fields into the page content so the values can no longer be edited</span>
+				</label>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="fill()"
+							:disabled="!canFill"
+						>
+							<span x-text="processing ? 'Filling form' : 'Fill PDF Form'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="fill-result-title">
+				<div>
+					<h2 id="fill-result-title" class="result-title">Filled PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download filled PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Fill another form</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerFillPdfFormTool } from "../scripts/pdf/tools/fill-form";
+		registerFillPdfFormTool();
+	</script>
+</Layout>

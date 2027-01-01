@@ -36,7 +36,7 @@ export const pdfGroups: PdfGroup[] = [
 	{
 		id: "edit",
 		label: "Edit and sign",
-		blurb: "Add a watermark or place a signature on a page.",
+		blurb: "Fill in forms, add a watermark, or place a signature on a page.",
 	},
 	{
 		id: "secure",
@@ -149,6 +149,13 @@ export const categories: ToolCategory[] = [
 				desc: "Lay out plain text on A4 or Letter pages.",
 				tags: "text to pdf teks buat pdf tulis",
 				group: "convert",
+			},
+			{
+				href: "/fill-form-pdf",
+				name: "Fill PDF Form",
+				desc: "Fill text, checkbox, dropdown, and radio fields in a PDF form.",
+				tags: "fill form isi formulir pdf form field checkbox isian",
+				group: "edit",
 			},
 			{
 				href: "/watermark-pdf",
