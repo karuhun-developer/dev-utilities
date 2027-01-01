@@ -31,7 +31,7 @@ export const pdfGroups: PdfGroup[] = [
 	{
 		id: "convert",
 		label: "Convert",
-		blurb: "Move between PDF and images or plain text.",
+		blurb: "Make scans searchable and move between PDF, images, and text.",
 	},
 	{
 		id: "edit",
@@ -141,6 +141,13 @@ export const categories: ToolCategory[] = [
 				name: "PDF to Text",
 				desc: "Pull selectable text out of a PDF, page by page.",
 				tags: "pdf to text ekstrak teks txt",
+				group: "convert",
+			},
+			{
+				href: "/ocr-pdf",
+				name: "OCR PDF",
+				desc: "Add a hidden searchable text layer to scanned PDF pages.",
+				tags: "ocr scan pindai teks searchable pdf gambar jadi teks bahasa indonesia",
 				group: "convert",
 			},
 			{

@@ -1,0 +1,135 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="OCR PDF"
+	description="Make scanned PDF pages searchable with a hidden text layer. English and Indonesian OCR, local, free, no upload."
+	keywords="ocr pdf, scanned pdf to text, scan ke pdf searchable, pindai pdf, ocr bahasa indonesia, free pdf tools"
+>
+	<div class="tool-page" x-data="ocrPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Convert"
+			title="OCR PDF"
+			lede="Read text from scanned pages and place it behind the original image as an invisible layer. The pages stay sharp, and their text becomes selectable and searchable."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a scanned PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. OCR runs locally; pages are not uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="ocr-file-title">
+				<div class="panel-head">
+					<h2 id="ocr-file-title" class="panel-title">OCR settings</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span x-show="!loading">&middot;</span>
+							<span x-show="!loading" x-text="pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+							<span x-show="loading">Reading pages</span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading"></span>
+				</div>
+
+				<div class="field-stack" style="margin-top: 18px">
+					<div class="field-row">
+						<div class="field">
+							<label class="field-label" for="ocr-language">Language</label>
+							<select id="ocr-language" class="select" x-model="language" :disabled="processing" @change="clearResult()">
+								<option value="eng">English</option>
+								<option value="ind">Indonesian</option>
+								<option value="eng+ind">English and Indonesian</option>
+							</select>
+						</div>
+						<div class="field">
+							<label class="field-label" for="ocr-dpi">Page resolution</label>
+							<select id="ocr-dpi" class="select" x-model.number="dpi" :disabled="processing" @change="clearResult()">
+								<option value="150">150 DPI (fast)</option>
+								<option value="200">200 DPI (balanced)</option>
+								<option value="300">300 DPI (small print)</option>
+							</select>
+						</div>
+					</div>
+					<p class="field-hint">
+						OCR reads the rendered page at this resolution. Higher settings improve small text and take longer. The chosen language model loads once in the browser and is cached for next time.
+					</p>
+
+					<label class="checkbox-row" style="min-height: 0">
+						<input type="checkbox" x-model="skipTextPages" :disabled="processing" @change="clearResult()" />
+						<span>Skip pages that already contain selectable text</span>
+					</label>
+
+					<div class="notice">
+						<strong>OCR works best on clean scans.</strong> Skewed pages, handwriting, decorative fonts, and very low resolution images may be misread. Check important text after the scan; the hidden layer is not a proofreading pass.
+					</div>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="runOcr()"
+							:disabled="!canOcr"
+						>
+							<span x-text="processing ? 'Running OCR' : 'Make PDF searchable'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+					<div x-show="processing" x-cloak style="margin-top: 12px">
+						<div class="progress-track" role="progressbar" aria-label="OCR progress" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress">
+							<div class="progress-fill" :style="`width: ${progress}%`"></div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="ocr-result-title">
+				<div>
+					<h2 id="ocr-result-title" class="result-title">Searchable PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download searchable PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">OCR another PDF</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerOcrPdfTool } from "../scripts/pdf/tools/ocr";
+		registerOcrPdfTool();
+	</script>
+</Layout>

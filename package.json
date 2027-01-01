@@ -23,6 +23,8 @@
     "@fontsource/ibm-plex-mono": "^6.0.2",
     "@huggingface/transformers": "4.3.1",
     "@tailwindcss/vite": "^4.3.2",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/ind": "^1.0.0",
     "@types/alpinejs": "^3.13.11",
     "@vite-pwa/astro": "^1.2.0",
     "alpinejs": "^3.15.12",
@@ -33,6 +35,7 @@
     "papaparse": "^5.5.4",
     "pdfjs-dist": "^6.5.438",
     "tailwindcss": "^4.3.2",
+    "tesseract.js": "^7.0.0",
     "workbox-window": "^7.4.1",
     "zod": "4.6.5"
   },
