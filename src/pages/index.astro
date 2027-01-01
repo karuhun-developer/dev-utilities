@@ -10,6 +10,16 @@ import {
 	totalTools,
 } from "../lib/tools";
 
+const categoryIcons = {
+	pdf: "file",
+	images: "image",
+	media: "film",
+	text: "type",
+	data: "braces",
+	security: "key",
+	qr: "qr",
+} as const;
+
 const allResults = categories.flatMap((category) =>
 	category.tools.map((tool) => ({
 		category,
@@ -17,8 +27,8 @@ const allResults = categories.flatMap((category) =>
 		search: searchText(category, tool),
 	})),
 );
-const jumpCategories = categories.filter((category) => category.id !== "pdf");
-const directoryCategories = jumpCategories;
+const directoryCategories = categories.filter((category) => category.id !== "pdf");
+const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 ---
 
 <Layout
@@ -27,38 +37,73 @@ const directoryCategories = jumpCategories;
 	keywords="pdf tools, merge pdf, split pdf, compress pdf, ocr pdf, redact pdf, image tools, json formatter, qr generator, browser utilities"
 >
 	<div class="home" x-data="homeSearch()" x-init="init()">
-		<section class="home-intro" aria-labelledby="home-title">
-			<div>
+		<section class="bento-hero" aria-labelledby="home-title">
+			<div class="bento-tile hero-main">
 				<h1 id="home-title" class="home-title">Files and code, handled in this tab.</h1>
-			</div>
-			<p class="home-lede">
-				{totalTools} tools for PDF files, images, data, and code. Each one runs on your device, so the file you pick stays on your machine.
-			</p>
+				<p class="home-lede">
+					{totalTools} tools for PDF files, images, data, and code. Each one runs on your device, so the file you pick stays on your machine.
+				</p>
 
-			<div class="home-search-row">
-				<div class="home-search">
-					<label for="home-search" class="sidebar-search-label">Search tools</label>
-					<div class="search-wrap">
-						<Icon name="search" />
-						<input
-							type="search"
-							id="home-search"
-							class="search-input"
-							placeholder="Merge PDF, kompres, JSON, QR"
-							autocomplete="off"
-							x-model="query"
-							@input="filter()"
-							aria-describedby="home-result-status"
-						/>
+				<div class="home-search-row">
+					<div class="home-search">
+						<label for="home-search" class="sidebar-search-label">Search tools</label>
+						<div class="search-wrap">
+							<Icon name="search" />
+							<input
+								type="search"
+								id="home-search"
+								class="search-input"
+								placeholder="Merge PDF, kompres, JSON, QR"
+								autocomplete="off"
+								x-model="query"
+								@input="filter()"
+								aria-describedby="home-result-status"
+							/>
+						</div>
 					</div>
-				</div>
 
-				<nav class="home-jump" aria-label="Jump to a category">
-					<a class="jump-link" href="#pdf">PDF</a>
-					{jumpCategories.map((category) => (
-						<a class="jump-link" href={`#${category.id}`}>{category.label}</a>
+					<nav class="home-jump" aria-label="Jump to a category">
+						<a class="jump-link" href="#pdf">PDF</a>
+						{directoryCategories.map((category) => (
+							<a class="jump-link" href={`#${category.id}`}>{category.label}</a>
+						))}
+					</nav>
+				</div>
+			</div>
+
+			<div class="bento-tile hero-canvas" aria-labelledby="canvas-title">
+				<div class="canvas-dots" aria-hidden="true"></div>
+				<div class="canvas-content">
+					<div class="canvas-head">
+						<h2 id="canvas-title" class="canvas-title">Category index</h2>
+						<p class="canvas-count"><strong>{totalTools}</strong> tools in {categories.length} categories</p>
+					</div>
+					<nav class="canvas-cats" aria-label="Categories">
+						{categories.map((category) => (
+							<a class="canvas-cat" href={`#${category.id}`}>
+								<Icon name={categoryIcons[category.id]} />
+								<span>{category.label}</span>
+								<span class="canvas-cat-count">{category.tools.length}</span>
+							</a>
+						))}
+					</nav>
+				</div>
+			</div>
+
+			<div class="bento-tile hero-pdf" aria-labelledby="hero-pdf-title">
+				<div class="hero-pdf-head">
+					<span class="code-tile">PDF</span>
+					<h2 id="hero-pdf-title" class="hero-pdf-title">PDF workbench</h2>
+				</div>
+				<p class="hero-pdf-blurb">
+					{pdfCategory.tools.length} PDF tools for pages, forms, OCR, conversion, signatures, and passwords. Nothing is uploaded.
+				</p>
+				<div class="hero-pdf-links">
+					{quickPdfTools.map((tool) => (
+						<a href={tool.href}>{tool.name}</a>
 					))}
-				</nav>
+				</div>
+				<a class="hero-pdf-all link" href="/pdf">All {pdfCategory.tools.length} PDF tools</a>
 			</div>
 		</section>
 
@@ -89,7 +134,10 @@ const directoryCategories = jumpCategories;
 		<div x-show="query.trim().length === 0" id="home-directory">
 			<section class="pdf-band" id="pdf" aria-labelledby="pdf-title">
 				<div class="pdf-band-head">
-					<span class="code-tile">PDF</span>
+					<div class="pdf-band-top">
+						<span class="code-tile">PDF</span>
+						<a class="pdf-band-hub" href="/pdf">Open PDF hub</a>
+					</div>
 					<h2 id="pdf-title" class="pdf-band-title">PDF workbench</h2>
 					<p class="pdf-band-blurb">
 						{pdfCategory.tools.length} PDF tools for pages, forms, OCR, conversion, signatures, and passwords. No upload, no account, no watermark added to your file.
@@ -117,19 +165,28 @@ const directoryCategories = jumpCategories;
 				</div>
 			</section>
 
-			<div class="directory">
+			<div class="bento-directory">
 				{directoryCategories.map((category) => (
-					<section class="directory-group" id={category.id} aria-labelledby={`${category.id}-title`}>
-						<div class="directory-head">
-							<h2 id={`${category.id}-title`} class="directory-title">
-								<span class="code-tile">{category.code}</span>
-								{category.label}
-							</h2>
-							<p class="directory-blurb">{category.blurb}</p>
-							<p class="directory-count">{category.tools.length} tools</p>
+					<section
+						class:list={["bento-category", { "bento-category--wide": category.tools.length > 4 }]}
+						id={category.id}
+						aria-labelledby={`${category.id}-title`}
+					>
+						<div class="bento-category-head">
+							<span class="bento-category-icon">
+								<Icon name={categoryIcons[category.id]} />
+							</span>
+							<div class="bento-category-title">
+								<h2 id={`${category.id}-title`} class="directory-title">
+									<span class="code-tile">{category.code}</span>
+									{category.label}
+								</h2>
+								<p class="directory-blurb">{category.blurb}</p>
+							</div>
+							<span class="directory-count">{category.tools.length}</span>
 						</div>
 
-						<div class="tool-list">
+						<div class="bento-category-links">
 							{category.tools.map((tool, index) => (
 								<a href={tool.href} class="tool-row">
 									<span class="tool-row-index">{String(index + 1).padStart(2, "0")}</span>
