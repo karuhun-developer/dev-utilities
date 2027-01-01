@@ -926,6 +926,76 @@
 		padding: 6px 0;
 	}
 
+	.compare-files {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 14px;
+	}
+
+	.compare-side {
+		display: grid;
+		gap: 8px;
+		justify-items: start;
+	}
+
+	.compare-side .dropzone {
+		width: 100%;
+	}
+
+	.dropzone--small {
+		padding: 18px 14px;
+	}
+
+	.dropzone-file {
+		max-width: 100%;
+		overflow-wrap: anywhere;
+	}
+
+	.diff-box {
+		border: 1px solid var(--line);
+		border-radius: var(--radius-control);
+		background: var(--surface);
+		max-height: 420px;
+		overflow: auto;
+	}
+
+	.diff-lines {
+		margin: 0;
+		padding: 6px 0;
+		list-style: none;
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		line-height: 1.5;
+	}
+
+	.diff-line {
+		display: grid;
+		grid-template-columns: 22px minmax(0, 1fr);
+		gap: 6px;
+		padding: 2px 12px;
+		overflow-wrap: anywhere;
+		color: var(--ink-soft);
+	}
+
+	.diff-line--same {
+		color: var(--muted);
+	}
+
+	.diff-line--add {
+		background: #e9f2ec;
+		color: var(--success);
+	}
+
+	.diff-line--remove {
+		background: #f8e7e4;
+		color: var(--danger);
+	}
+
+	.diff-mark {
+		text-align: center;
+		font-weight: 500;
+	}
+
 	.input::placeholder,
 	.textarea::placeholder {
 		color: var(--muted);
@@ -1797,7 +1867,8 @@
 
 		.field-row,
 		.field-row--3,
-		.segmented-block {
+		.segmented-block,
+		.compare-files {
 			grid-template-columns: minmax(0, 1fr);
 		}
 

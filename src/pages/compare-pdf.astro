@@ -1,0 +1,188 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Compare PDF"
+	description="Compare two PDF versions by page count and selectable text. See changed, added, and removed pages, then download a report. Free and local."
+	keywords="compare pdf, pdf diff, bandingkan pdf, compare two pdf files, pdf comparison report, free pdf tools"
+>
+	<div class="tool-page" x-data="comparePdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Edit and review"
+			title="Compare PDF"
+			lede="Compare two versions of a PDF and see which pages changed. Removed and added text lines are listed for every changed page, and you can download a plain text report."
+		/>
+
+		<div class="workspace">
+			<div class="compare-files">
+				<div class="compare-side">
+					<label
+						class="dropzone dropzone--small"
+						:class="draggingOriginal && 'is-dragging'"
+						@dragover.prevent="draggingOriginal = true"
+						@dragleave.prevent="draggingOriginal = false"
+						@drop.prevent="onDrop('original', $event)"
+					>
+						<span class="dropzone-mark"><Icon name="file" class="w-5 h-5" /></span>
+						<span class="dropzone-title" x-show="!original">Original PDF: drop here or <span>browse</span></span>
+						<span class="dropzone-title dropzone-file" x-show="original" x-text="original?.name" x-cloak></span>
+						<span class="dropzone-hint" x-show="!original">The earlier version</span>
+						<span
+							class="dropzone-hint"
+							x-show="original"
+							x-cloak
+							x-text="loadingOriginal ? 'Reading pages' : originalPages + (originalPages === 1 ? ' page' : ' pages') + ' · Choose another file to replace it'"
+						></span>
+						<input
+							type="file"
+							accept=".pdf,application/pdf"
+							class="sr-only"
+							:disabled="processing"
+							@change="onFileChange('original', $event)"
+						/>
+					</label>
+					<button
+						type="button"
+						class="btn btn-ghost btn-tight"
+						x-show="original"
+						x-cloak
+						@click="removeSide('original')"
+						:disabled="processing || loadingOriginal"
+					>
+						Remove original
+					</button>
+				</div>
+
+				<div class="compare-side">
+					<label
+						class="dropzone dropzone--small"
+						:class="draggingRevised && 'is-dragging'"
+						@dragover.prevent="draggingRevised = true"
+						@dragleave.prevent="draggingRevised = false"
+						@drop.prevent="onDrop('revised', $event)"
+					>
+						<span class="dropzone-mark"><Icon name="file" class="w-5 h-5" /></span>
+						<span class="dropzone-title" x-show="!revised">Revised PDF: drop here or <span>browse</span></span>
+						<span class="dropzone-title dropzone-file" x-show="revised" x-text="revised?.name" x-cloak></span>
+						<span class="dropzone-hint" x-show="!revised">The newer version to check</span>
+						<span
+							class="dropzone-hint"
+							x-show="revised"
+							x-cloak
+							x-text="loadingRevised ? 'Reading pages' : revisedPages + (revisedPages === 1 ? ' page' : ' pages') + ' · Choose another file to replace it'"
+						></span>
+						<input
+							type="file"
+							accept=".pdf,application/pdf"
+							class="sr-only"
+							:disabled="processing"
+							@change="onFileChange('revised', $event)"
+						/>
+					</label>
+					<button
+						type="button"
+						class="btn btn-ghost btn-tight"
+						x-show="revised"
+						x-cloak
+						@click="removeSide('revised')"
+						:disabled="processing || loadingRevised"
+					>
+						Remove revised
+					</button>
+				</div>
+			</div>
+
+			<section class="panel" x-show="original || revised" x-cloak aria-labelledby="compare-action-title">
+				<div class="panel-head">
+					<h2 id="compare-action-title" class="panel-title">Review settings</h2>
+				</div>
+				<p class="field-hint">
+					The comparison checks page count and selectable text. Changes to images, fonts, colours, or layout without a text change are not detected. For scanned PDFs, run OCR PDF on each file first.
+				</p>
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="compare()"
+							:disabled="!canCompare"
+						>
+							<span x-text="processing ? 'Comparing PDFs' : 'Compare PDFs'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+						<span class="field-hint" x-show="!canCompare && !processing">Add both files to compare them.</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="compare-result-title">
+				<div>
+					<h2 id="compare-result-title" class="result-title">Comparison report is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download comparison report
+					</a>
+					<button type="button" class="btn btn-secondary" @click="resetAll()">Compare other files</button>
+				</div>
+
+				<div class="field-flags" x-show="pages.length > 0" style="margin-top: 16px">
+					<span class="field-flag" x-text="counts.same + ' unchanged'"></span>
+					<span class="field-flag" x-text="counts.changed + ' changed'"></span>
+					<span class="field-flag" x-show="counts.added > 0" x-text="counts.added + ' added'"></span>
+					<span class="field-flag" x-show="counts.removed > 0" x-text="counts.removed + ' removed'"></span>
+				</div>
+
+				<div class="notice notice--success" x-show="pages.length > 0 && attentionPages.length === 0">
+					No text differences were found between the two PDFs. Both files have the same number of pages and matching selectable text.
+				</div>
+
+				<div x-show="attentionPages.length > 0" style="margin-top: 16px">
+					<div class="field" style="max-width: 320px">
+						<label class="field-label" for="compare-page-select">Page to inspect</label>
+						<select id="compare-page-select" class="select" x-model.number="selectedPage">
+							<template x-for="item in attentionPages" :key="item.page">
+								<option :value="item.page" x-text="'Page ' + item.page + ' · ' + statusLabel(item.status)"></option>
+							</template>
+						</select>
+					</div>
+					<p class="field-hint" style="margin-top: 8px">
+						Lines marked <span class="mono">-</span> were removed from the original. Lines marked <span class="mono">+</span> were added in the revised file. Unchanged lines are muted.
+					</p>
+					<div class="diff-box" style="margin-top: 10px">
+						<ol class="diff-lines" :aria-label="'Text differences on page ' + selectedPage">
+							<template x-for="(line, index) in visibleLines" :key="index">
+								<li class="diff-line" :class="'diff-line--' + line.kind">
+									<span class="diff-mark" x-text="markFor(line.kind)"></span>
+									<span x-text="line.text"></span>
+								</li>
+							</template>
+						</ol>
+					</div>
+					<p class="field-hint" x-show="hiddenLineCount > 0" style="margin-top: 8px" x-text="hiddenLineCount + ' more lines are in the downloaded report.'"></p>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerComparePdfTool } from "../scripts/pdf/tools/compare";
+		registerComparePdfTool();
+	</script>
+</Layout>

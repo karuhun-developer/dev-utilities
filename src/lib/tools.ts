@@ -158,6 +158,13 @@ export const categories: ToolCategory[] = [
 				group: "convert",
 			},
 			{
+				href: "/compare-pdf",
+				name: "Compare PDF",
+				desc: "Compare two PDFs by page count and selectable text, then download a report.",
+				tags: "compare diff bandingkan dua pdf versi periksa text",
+				group: "edit",
+			},
+			{
 				href: "/fill-form-pdf",
 				name: "Fill PDF Form",
 				desc: "Fill text, checkbox, dropdown, and radio fields in a PDF form.",
