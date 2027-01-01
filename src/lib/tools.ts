@@ -26,7 +26,7 @@ export const pdfGroups: PdfGroup[] = [
 	{
 		id: "organize",
 		label: "Organize pages",
-		blurb: "Merge, split, reorder, rotate, crop, resize, impose, and number pages.",
+		blurb: "Merge, split, reorder, rotate, crop, resize, impose, repair, and number pages.",
 	},
 	{
 		id: "convert",
@@ -106,6 +106,13 @@ export const categories: ToolCategory[] = [
 				name: "Booklet PDF",
 				desc: "Arrange pages as a folded saddle-stitch booklet in print order.",
 				tags: "booklet buat buku saddle stitch impose lipat cetak print",
+				group: "organize",
+			},
+			{
+				href: "/repair-pdf",
+				name: "Repair PDF",
+				desc: "Recover pages from a damaged PDF and save a clean copy.",
+				tags: "repair perbaiki pdf rusak corrupt recover fix",
 				group: "organize",
 			},
 			{
