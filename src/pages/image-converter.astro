@@ -4,12 +4,12 @@ import Layout from '../layouts/Layout.astro';
 
 <Layout
 	title="Image Format Converter"
-	description="Convert images between JPG, PNG, WEBP, BMP, ICO, GIF, and more formats — free, fast, and entirely in your browser. No uploads, no account needed."
+	description="Convert images between JPG, PNG, WEBP, BMP, ICO, GIF, and more formats: free, fast, and entirely in your browser. No uploads, no account needed."
 	keywords="image converter, convert jpg to png, convert to webp, convert to ico, convert to bmp, convert to gif, online image converter, bulk image converter, client side image processing"
 >
 	<div class="max-w-5xl" x-data="imageConverterApp()" x-init="init()">
 		<h1 class="text-2xl font-bold text-zinc-900 mb-2">Image Format Converter</h1>
-		<p class="text-zinc-600 mb-8">Convert images between many formats — JPG, PNG, WEBP, BMP, ICO, GIF, and more. Supports batch conversion. Everything runs locally in your browser.</p>
+		<p class="text-zinc-600 mb-8">Convert images between many formats: JPG, PNG, WEBP, BMP, ICO, GIF, and more. Supports batch conversion. Everything runs locally in your browser.</p>
 
 		<!-- Upload zone -->
 		<div
@@ -25,7 +25,7 @@ import Layout from '../layouts/Layout.astro';
 				<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
 			</svg>
 			<p class="text-sm font-medium text-zinc-700">Drop images here or <span class="text-zinc-900 underline underline-offset-2">browse files</span></p>
-			<p class="text-xs text-zinc-400 mt-1">JPG · PNG · WEBP · BMP · GIF · ICO · TIFF · AVIF · SVG — multiple files supported</p>
+			<p class="text-xs text-zinc-400 mt-1">JPG · PNG · WEBP · BMP · GIF · ICO · TIFF · AVIF · SVG: multiple files supported</p>
 			<input
 				type="file"
 				accept="image/*"
@@ -141,8 +141,7 @@ import Layout from '../layouts/Layout.astro';
 						:class="file.status === 'done' ? 'border-zinc-200' : file.status === 'error' ? 'border-red-200' : ''">
 
 						<!-- Thumb -->
-						<div class="w-14 h-14 rounded-lg border border-zinc-100 bg-zinc-50 flex-shrink-0 overflow-hidden flex items-center justify-center"
-							style="background-image: linear-gradient(45deg, #e4e4e7 25%, transparent 25%), linear-gradient(-45deg, #e4e4e7 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e4e4e7 75%), linear-gradient(-45deg, transparent 75%, #e4e4e7 75%); background-size: 8px 8px; background-position: 0 0, 0 4px, 4px -4px, -4px 0px; background-color: #f4f4f5;">
+						<div class="checkerboard-tile w-14 h-14 rounded-lg border border-zinc-100 flex-shrink-0 overflow-hidden flex items-center justify-center">
 							<img :src="file.preview" class="w-full h-full object-contain" :alt="file.name" />
 						</div>
 
@@ -231,39 +230,39 @@ import Layout from '../layouts/Layout.astro';
 					<tbody class="divide-y divide-zinc-50">
 						<tr class="hover:bg-zinc-50 transition-colors">
 							<td class="px-4 py-2.5 font-bold text-zinc-900">JPG</td>
-							<td class="px-4 py-2.5 text-zinc-600">Photos, general use — smallest size</td>
-							<td class="px-4 py-2.5 text-center text-zinc-400">✗</td>
-							<td class="px-4 py-2.5 text-center text-zinc-900">✓</td>
+							<td class="px-4 py-2.5 text-zinc-600">Photos, general use: smallest size</td>
+							<td class="px-4 py-2.5 text-center text-zinc-400">No</td>
+							<td class="px-4 py-2.5 text-center text-zinc-900">Yes</td>
 						</tr>
 						<tr class="hover:bg-zinc-50 transition-colors">
 							<td class="px-4 py-2.5 font-bold text-zinc-900">PNG</td>
 							<td class="px-4 py-2.5 text-zinc-600">Logos, screenshots, transparent images</td>
-							<td class="px-4 py-2.5 text-center text-zinc-900">✓</td>
-							<td class="px-4 py-2.5 text-center text-zinc-400">✗</td>
+							<td class="px-4 py-2.5 text-center text-zinc-900">Yes</td>
+							<td class="px-4 py-2.5 text-center text-zinc-400">No</td>
 						</tr>
 						<tr class="hover:bg-zinc-50 transition-colors">
 							<td class="px-4 py-2.5 font-bold text-zinc-900">WEBP</td>
-							<td class="px-4 py-2.5 text-zinc-600">Web — small size with great quality</td>
-							<td class="px-4 py-2.5 text-center text-zinc-900">✓</td>
-							<td class="px-4 py-2.5 text-center text-zinc-900">✓</td>
+							<td class="px-4 py-2.5 text-zinc-600">Web: small size with great quality</td>
+							<td class="px-4 py-2.5 text-center text-zinc-900">Yes</td>
+							<td class="px-4 py-2.5 text-center text-zinc-900">Yes</td>
 						</tr>
 						<tr class="hover:bg-zinc-50 transition-colors">
 							<td class="px-4 py-2.5 font-bold text-zinc-900">BMP</td>
 							<td class="px-4 py-2.5 text-zinc-600">Windows apps, legacy systems</td>
-							<td class="px-4 py-2.5 text-center text-zinc-400">✗</td>
-							<td class="px-4 py-2.5 text-center text-zinc-400">✗</td>
+							<td class="px-4 py-2.5 text-center text-zinc-400">No</td>
+							<td class="px-4 py-2.5 text-center text-zinc-400">No</td>
 						</tr>
 						<tr class="hover:bg-zinc-50 transition-colors">
 							<td class="px-4 py-2.5 font-bold text-zinc-900">ICO</td>
 							<td class="px-4 py-2.5 text-zinc-600">Website favicons, Windows icons</td>
-							<td class="px-4 py-2.5 text-center text-zinc-900">✓</td>
-							<td class="px-4 py-2.5 text-center text-zinc-400">✗</td>
+							<td class="px-4 py-2.5 text-center text-zinc-900">Yes</td>
+							<td class="px-4 py-2.5 text-center text-zinc-400">No</td>
 						</tr>
 						<tr class="hover:bg-zinc-50 transition-colors">
 							<td class="px-4 py-2.5 font-bold text-zinc-900">GIF</td>
 							<td class="px-4 py-2.5 text-zinc-600">Simple graphics, limited colors (256)</td>
 							<td class="px-4 py-2.5 text-center text-zinc-400">Partial</td>
-							<td class="px-4 py-2.5 text-center text-zinc-400">✗</td>
+							<td class="px-4 py-2.5 text-center text-zinc-400">No</td>
 						</tr>
 					</tbody>
 				</table>
@@ -300,7 +299,7 @@ import Layout from '../layouts/Layout.astro';
 				gif:  'GIF export uses dithered quantization via canvas. Colors limited to 256. Animated GIFs are not supported.',
 				tiff: 'TIFF export is not natively supported by browsers. The file will be saved as a lossless PNG instead.',
 				avif: 'AVIF export is not yet widely supported in canvas. Files will fall back to WEBP for maximum compatibility.',
-				bmp:  'BMP produces uncompressed files — typically large in size.',
+				bmp:  'BMP produces uncompressed files: typically large in size.',
 			},
 
 			get isLossy() {
@@ -366,7 +365,7 @@ import Layout from '../layouts/Layout.astro';
 				return '0%';
 			},
 
-			// Generate ICO from canvas — single BMP embedded in ICO container
+			// Generate ICO from canvas: single BMP embedded in ICO container
 			canvasToIco(canvas, size) {
 				const tmp = document.createElement('canvas');
 				tmp.width = size; tmp.height = size;

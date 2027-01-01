@@ -18,14 +18,14 @@ import Layout from '../layouts/Layout.astro';
 				<div>
 					<label class="block text-sm font-medium text-zinc-700 mb-1">Format</label>
 					<select x-model="format" @change="onFormatChange()" class="w-full px-3 py-2 border border-zinc-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-zinc-500 bg-white">
-						<option value="CODE128">CODE128 — Any text (recommended)</option>
-						<option value="CODE39">CODE39 — Uppercase letters & digits</option>
-						<option value="EAN13">EAN-13 — 12 or 13 digits</option>
-						<option value="EAN8">EAN-8 — 7 or 8 digits</option>
-						<option value="UPC">UPC-A — 11 or 12 digits</option>
-						<option value="ITF14">ITF-14 — 13 or 14 digits</option>
-						<option value="MSI">MSI — Digits only</option>
-						<option value="pharmacode">Pharmacode — 1–131070</option>
+						<option value="CODE128">CODE128: Any text (recommended)</option>
+						<option value="CODE39">CODE39: Uppercase letters & digits</option>
+						<option value="EAN13">EAN-13: 12 or 13 digits</option>
+						<option value="EAN8">EAN-8: 7 or 8 digits</option>
+						<option value="UPC">UPC-A: 11 or 12 digits</option>
+						<option value="ITF14">ITF-14: 13 or 14 digits</option>
+						<option value="MSI">MSI: Digits only</option>
+						<option value="pharmacode">Pharmacode: 1 to 131070</option>
 					</select>
 				</div>
 
@@ -187,7 +187,7 @@ import Layout from '../layouts/Layout.astro';
 						this.isValid = true;
 					} catch(e) {
 						this.isValid = false;
-						// Safe error message — e.message can be undefined for some JsBarcode errors
+						// Safe error message: e.message can be undefined for some JsBarcode errors
 						const msg = (e && e.message) ? e.message.split('.')[0] : 'Invalid value for this format';
 						this.errorMsg = msg;
 					}

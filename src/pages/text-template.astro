@@ -250,7 +250,7 @@ import Layout from '../layouts/Layout.astro';
 					this.currentId = template.id;
 					this.persistToStorage();
 
-					this.saveFlash = this.currentId ? '✓ Updated!' : '✓ Saved!';
+					this.saveFlash = this.currentId ? 'Updated!' : 'Saved!';
 					setTimeout(() => { this.saveFlash = ''; }, 2000);
 				},
 

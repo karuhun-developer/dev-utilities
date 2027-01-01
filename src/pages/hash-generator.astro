@@ -137,10 +137,10 @@ import Layout from '../layouts/Layout.astro';
 
 					if (match) {
 						this.validationClass = 'bg-green-50 border border-green-200 text-green-700';
-						this.validationMessage = `✅ Hash matches! (Algorithm: ${matchedAlgo.toUpperCase()})`;
+						this.validationMessage = `Hash matches! (Algorithm: ${matchedAlgo.toUpperCase()})`;
 					} else {
 						this.validationClass = 'bg-red-50 border border-red-200 text-red-700';
-						this.validationMessage = `❌ Hash does not match any generated algorithm.`;
+						this.validationMessage = `Hash does not match any generated algorithm.`;
 					}
 				},
 

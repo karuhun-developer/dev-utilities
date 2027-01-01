@@ -115,14 +115,14 @@ import Layout from '../layouts/Layout.astro';
 						const match = bcrypt.compareSync(this.inputText, expected);
 						if (match) {
 							this.validationClass = 'bg-green-50 border border-green-200 text-green-700';
-							this.validationMessage = '✅ Plain text matches the Bcrypt hash!';
+							this.validationMessage = 'Plain text matches the Bcrypt hash!';
 						} else {
 							this.validationClass = 'bg-red-50 border border-red-200 text-red-700';
-							this.validationMessage = '❌ Plain text does NOT match the hash.';
+							this.validationMessage = 'Plain text does NOT match the hash.';
 						}
 					} catch (e) {
 						this.validationClass = 'bg-red-50 border border-red-200 text-red-700';
-						this.validationMessage = '❌ Invalid Bcrypt hash format.';
+						this.validationMessage = 'Invalid Bcrypt hash format.';
 					}
 				},
 

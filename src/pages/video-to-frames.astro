@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 
 <Layout
 	title="Video to Frames Extractor"
-	description="Extract high-quality image frames and snapshots from video files. Convert video to WEBP, PNG, JPG, or BMP sequence — free, fast, and 100% locally in your browser."
+	description="Extract high-quality image frames and snapshots from video files. Convert video to WEBP, PNG, JPG, or BMP sequence: free, fast, and 100% locally in your browser."
 	keywords="video to frames, extract video frames, video to image sequence, video snapshot, video screenshot, convert mp4 to webp, convert video to png, client side video processing"
 >
 	<div class="max-w-6xl" x-data="videoToFramesApp()" x-init="init()">
@@ -323,7 +323,7 @@ import Layout from '../layouts/Layout.astro';
 									Estimated output: <strong class="text-zinc-800 font-bold" x-text="estimatedFramesCount + ' frames'"></strong>
 								</span>
 								<span x-show="estimatedFramesCount > 150" class="text-xs text-amber-600 font-medium">
-									⚠️ Large number of frames may take longer.
+									Large number of frames may take longer.
 								</span>
 							</div>
 
@@ -430,8 +430,7 @@ import Layout from '../layouts/Layout.astro';
 							
 							<!-- Thumbnail container with checkerboard background for transparent formats -->
 							<div
-								class="relative aspect-video bg-zinc-100 flex items-center justify-center overflow-hidden cursor-pointer"
-								style="background-image: linear-gradient(45deg, #e4e4e7 25%, transparent 25%), linear-gradient(-45deg, #e4e4e7 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e4e4e7 75%), linear-gradient(-45deg, transparent 75%, #e4e4e7 75%); background-size: 8px 8px; background-position: 0 0, 0 4px, 4px -4px, -4px 0px;"
+								class="checkerboard-tile relative aspect-video flex items-center justify-center overflow-hidden cursor-pointer"
 								@click="openModal(index)"
 							>
 								<img :src="frame.dataUrl" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" :alt="frame.filename" loading="lazy" />
