@@ -1,0 +1,145 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Watermark PDF"
+	description="Add a text watermark to every page of a PDF with control over angle, size, colour, and opacity. Free and local."
+	keywords="watermark pdf, cap air pdf, tanda air pdf, stamp pdf, free pdf tools"
+>
+	<div class="tool-page" x-data="watermarkPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Edit and sign"
+			title="Watermark PDF"
+			lede="Place a text watermark in the middle of every page. Opacity stays low by default so the document underneath stays readable."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Nothing is uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="watermark-file-title">
+				<div class="panel-head">
+					<h2 id="watermark-file-title" class="panel-title">Watermark settings</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span> · </span>
+							<span x-text="loading ? 'Reading pages' : pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading"></span>
+				</div>
+
+				<div class="field-stack" style="margin-top: 18px">
+					<div class="field">
+						<label class="field-label" for="watermark-text">Watermark text</label>
+						<input
+							id="watermark-text"
+							class="input"
+							type="text"
+							maxlength="120"
+							placeholder="CONFIDENTIAL"
+							x-model="text"
+							@input="clearResult()"
+						/>
+					</div>
+
+					<div class="field">
+						<span class="field-label">Layout</span>
+						<div class="segmented" role="group" aria-label="Watermark layout">
+							<button type="button" class="segment" :class="layout === 'diagonal' && 'is-active'" :aria-pressed="layout === 'diagonal'" @click="layout = 'diagonal'; clearResult()">Diagonal, 35°</button>
+							<button type="button" class="segment" :class="layout === 'horizontal' && 'is-active'" :aria-pressed="layout === 'horizontal'" @click="layout = 'horizontal'; clearResult()">Horizontal</button>
+						</div>
+					</div>
+
+					<div class="field-row field-row--3">
+						<div class="field">
+							<label class="field-label" for="watermark-weight">Weight</label>
+							<select id="watermark-weight" class="select" x-model="weight" @change="clearResult()">
+								<option value="bold">Bold</option>
+								<option value="regular">Regular</option>
+							</select>
+						</div>
+						<div class="field">
+							<label class="field-label" for="watermark-size">Font size (pt)</label>
+							<input id="watermark-size" class="input" type="number" min="8" max="200" step="1" x-model.number="fontSize" @input="clearResult()" />
+						</div>
+						<div class="field">
+							<label class="field-label" for="watermark-color">Colour</label>
+							<input id="watermark-color" class="input" type="color" x-model="color" style="padding: 4px" @input="clearResult()" />
+						</div>
+					</div>
+
+					<div class="field">
+						<label class="field-label" for="watermark-opacity">
+							Opacity <span class="mono muted" x-text="Math.round(opacity * 100) + '%'"></span>
+						</label>
+						<input id="watermark-opacity" type="range" min="0.04" max="0.6" step="0.02" x-model.number="opacity" @input="clearResult()" />
+						<p class="field-hint">Each page is sized on its own, so the text is reduced automatically if it would be wider than the page.</p>
+					</div>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="apply()"
+							:disabled="!canWatermark"
+						>
+							<span x-text="processing ? 'Adding watermark' : 'Add watermark'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="watermark-result-title">
+				<div>
+					<h2 id="watermark-result-title" class="result-title">Watermarked PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download watermarked PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerWatermarkPdfTool } from "../scripts/pdf/tools/watermark";
+		registerWatermarkPdfTool();
+	</script>
+</Layout>

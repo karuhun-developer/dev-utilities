@@ -1,0 +1,49 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { pdfCategory, pdfGroups, toolsByPdfGroup } from "../lib/tools";
+---
+
+<Layout
+	title="PDF Tools"
+	description="Merge, split, compress, rotate, crop, sign, and protect PDF files in your browser. Free, no upload, no watermark, no account."
+	keywords="pdf tools, merge pdf, split pdf, compress pdf, sign pdf, protect pdf, free pdf tools"
+>
+	<div class="hub">
+		<header class="tool-head">
+			<p class="tool-kicker">
+				<span class="code-tile">PDF</span>
+				<span>{pdfCategory.tools.length} tools</span>
+			</p>
+			<h1>PDF tools</h1>
+			<p class="tool-lede">
+				Every PDF tool runs inside this browser tab. There is no upload step, no account, no daily limit, and no watermark added to your files.
+			</p>
+		</header>
+
+		<div class="hub-grid">
+			{pdfGroups.map((group, index) => (
+				<section class="hub-group" aria-labelledby={`hub-${group.id}`}>
+					<p class="tool-kicker">
+						<span>{String(index + 1).padStart(2, "0")}</span>
+						<span>{toolsByPdfGroup(group.id).length} tools</span>
+					</p>
+					<h2 id={`hub-${group.id}`} class="hub-group-title">{group.label}</h2>
+					<p class="hub-group-blurb">{group.blurb}</p>
+					<div style="margin-top: 14px">
+						{toolsByPdfGroup(group.id).map((tool, toolIndex) => (
+							<a href={tool.href} class="tool-row">
+								<span class="tool-row-index">{String(toolIndex + 1).padStart(2, "0")}</span>
+								<span class="tool-row-name">{tool.name}</span>
+								<span class="tool-row-desc">{tool.desc}</span>
+							</a>
+						))}
+					</div>
+				</section>
+			))}
+		</div>
+
+		<div class="notice" style="margin-top: 36px">
+			<strong>How files are handled.</strong> Each tool reads the file you choose directly in this tab, builds the result in memory, and offers it as a download. Nothing is sent to a server. Closing or refreshing the page clears everything.
+		</div>
+	</div>
+</Layout>

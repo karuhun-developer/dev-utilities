@@ -1,0 +1,137 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Merge PDF"
+	description="Combine two or more PDF files in the order you choose. Free, no upload, no account, and no watermark added."
+	keywords="merge pdf, combine pdf, gabung pdf, satukan pdf, free pdf tools"
+>
+	<div class="tool-page" x-data="mergePdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Organize pages"
+			title="Merge PDF"
+			lede="Combine two or more PDF files in the order you choose. Pages are copied into a new document in this tab."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop PDF files here or <span>browse</span></span>
+				<span class="dropzone-hint">PDF only. Add two or more files. Nothing is uploaded.</span>
+				<input
+					type="file"
+					accept=".pdf,application/pdf"
+					multiple
+					class="sr-only"
+					@change="onFileChange($event)"
+				/>
+			</label>
+
+			<div class="notice notice--warning" x-show="notice" x-text="notice" x-cloak></div>
+
+			<section class="panel" x-show="items.length > 0" x-cloak aria-labelledby="merge-files-title">
+				<div class="panel-head">
+					<h2 id="merge-files-title" class="panel-title">Files to merge</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="clearAll()" :disabled="processing">Clear all</button>
+				</div>
+
+				<div class="file-list">
+					<template x-for="(item, index) in items" :key="item.id">
+						<div class="file-row">
+							<div class="file-meta">
+								<span class="file-name" x-text="item.name"></span>
+								<span class="file-sub">
+									<span x-text="formatSize(item.size)"></span>
+									<span> · </span>
+									<span x-text="item.error ? 'Could not be read' : item.pages + (item.pages === 1 ? ' page' : ' pages')"></span>
+								</span>
+								<span class="field-hint" x-show="item.error" x-text="item.error" style="color: var(--danger)"></span>
+							</div>
+							<div class="file-actions">
+								<button
+									type="button"
+									class="btn btn-secondary btn-tight"
+									@click="move(index, -1)"
+									:disabled="index === 0 || processing"
+									:aria-label="`Move ${item.name} up`"
+								>Move up</button>
+								<button
+									type="button"
+									class="btn btn-secondary btn-tight"
+									@click="move(index, 1)"
+									:disabled="index === items.length - 1 || processing"
+									:aria-label="`Move ${item.name} down`"
+								>Move down</button>
+								<button
+									type="button"
+									class="btn btn-ghost btn-tight"
+									@click="remove(index)"
+									:disabled="processing"
+									:aria-label="`Remove ${item.name}`"
+								>Remove</button>
+							</div>
+						</div>
+					</template>
+				</div>
+
+				<div class="status-box">
+					<p class="status-line" x-show="loading" role="status">
+						<span class="spinner"></span>
+						<span>Reading PDF files</span>
+					</p>
+					<p class="field-hint" x-show="!loading && validCount < 2">Add at least two readable PDF files to merge.</p>
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="merge()"
+							:disabled="!canMerge"
+						>
+							<span x-text="processing ? 'Merging' : 'Merge PDFs'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="merge-result-title">
+				<div>
+					<h2 id="merge-result-title" class="result-title">Merged PDF is ready</h2>
+					<p class="result-summary" x-text="status"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download merged PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="clearAll()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerMergePdfTool } from "../scripts/pdf/tools/merge";
+		registerMergePdfTool();
+	</script>
+</Layout>

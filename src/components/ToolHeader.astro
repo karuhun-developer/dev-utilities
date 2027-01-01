@@ -1,0 +1,19 @@
+---
+interface Props {
+	code: string;
+	group: string;
+	title: string;
+	lede: string;
+}
+
+const { code, group, title, lede } = Astro.props;
+---
+
+<header class="tool-head">
+	<p class="tool-kicker">
+		<span class="code-tile">{code}</span>
+		<span>{group}</span>
+	</p>
+	<h1>{title}</h1>
+	<p class="tool-lede">{lede}</p>
+</header>

@@ -1,0 +1,148 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Page Numbers"
+	description="Add page numbers to a PDF in any corner with a custom format, start number, size, and colour. Free and local."
+	keywords="add page numbers to pdf, nomor halaman pdf, stamp page numbers, free pdf tools"
+>
+	<div class="tool-page" x-data="pageNumbersPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Organize pages"
+			title="Page Numbers"
+			lede="Stamp numbers in a corner of every page. Use {n} for the page number and {total} for the number of pages in the file."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Nothing is uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="numbers-file-title">
+				<div class="panel-head">
+					<h2 id="numbers-file-title" class="panel-title">Numbering settings</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span> · </span>
+							<span x-text="loading ? 'Reading pages' : pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading"></span>
+				</div>
+
+				<div class="field-stack" style="margin-top: 18px">
+					<div class="field-row">
+						<div class="field">
+							<label class="field-label" for="numbers-position">Position</label>
+							<select id="numbers-position" class="select" x-model="position" @change="clearResult()">
+								<option value="bottom-center">Bottom centre</option>
+								<option value="bottom-left">Bottom left</option>
+								<option value="bottom-right">Bottom right</option>
+								<option value="top-center">Top centre</option>
+								<option value="top-left">Top left</option>
+								<option value="top-right">Top right</option>
+							</select>
+						</div>
+						<div class="field">
+							<label class="field-label" for="numbers-format">Format</label>
+							<input
+								id="numbers-format"
+								class="input"
+								type="text"
+								x-model="format"
+								placeholder="{n} / {total}"
+								@input="clearResult()"
+							/>
+						</div>
+					</div>
+					<p class="field-hint">
+						Examples: <span class="mono">&#123;n&#125;</span>, <span class="mono">&#123;n&#125; / &#123;total&#125;</span>, <span class="mono">Page &#123;n&#125; of &#123;total&#125;</span>. Leave the format empty to print only the number.
+					</p>
+
+					<div class="field-row field-row--3">
+						<div class="field">
+							<label class="field-label" for="numbers-start">Start at</label>
+							<input id="numbers-start" class="input" type="number" step="1" x-model.number="start" @input="clearResult()" />
+						</div>
+						<div class="field">
+							<label class="field-label" for="numbers-size">Font size (pt)</label>
+							<input id="numbers-size" class="input" type="number" min="6" max="72" step="1" x-model.number="fontSize" @input="clearResult()" />
+						</div>
+						<div class="field">
+							<label class="field-label" for="numbers-margin">Margin (mm)</label>
+							<input id="numbers-margin" class="input" type="number" min="0" step="1" x-model.number="margin" @input="clearResult()" />
+						</div>
+					</div>
+
+					<div class="field" style="max-width: 180px">
+						<label class="field-label" for="numbers-color">Text colour</label>
+						<input id="numbers-color" class="input" type="color" x-model="color" style="padding: 4px" @input="clearResult()" />
+					</div>
+
+					<p class="field-hint">Numbers are drawn with Helvetica. Characters outside its character set are replaced with a question mark. The format field resets to the plain page number if left blank.</p>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="addNumbers()"
+							:disabled="!canNumber || !numericValid"
+						>
+							<span x-text="processing ? 'Adding numbers' : 'Add page numbers'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="numbers-result-title">
+				<div>
+					<h2 id="numbers-result-title" class="result-title">Numbered PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download numbered PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerPageNumbersPdfTool } from "../scripts/pdf/tools/page-numbers";
+		registerPageNumbersPdfTool();
+	</script>
+</Layout>

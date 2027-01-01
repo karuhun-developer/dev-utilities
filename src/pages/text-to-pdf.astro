@@ -1,0 +1,118 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Text to PDF"
+	description="Turn plain text into a clean A4 or Letter PDF with wrapped lines and page breaks. Free, local, no upload."
+	keywords="text to pdf, teks ke pdf, txt to pdf, write pdf online, free pdf tools"
+>
+	<div class="tool-page" x-data="textToPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Convert"
+			title="Text to PDF"
+			lede="Lay out plain text on A4 or Letter pages. Long lines wrap automatically and new pages start when the current one is full."
+		/>
+
+		<div class="workspace">
+			<section class="panel" aria-labelledby="text-pdf-input-title">
+				<div class="panel-head">
+					<h2 id="text-pdf-input-title" class="panel-title">Your text</h2>
+					<span class="panel-note mono" x-text="characterCount + ' characters'"></span>
+				</div>
+				<label class="field-label" for="text-pdf-input">Text to place in the PDF</label>
+				<textarea
+					id="text-pdf-input"
+					class="textarea"
+					placeholder="Type or paste text here. Blank lines make blank lines in the PDF."
+					x-model="text"
+					@input="clearResult()"
+					style="margin-top: 6px"
+				></textarea>
+
+				<div class="field-stack" style="margin-top: 18px">
+					<div class="field-row field-row--3">
+						<div class="field">
+							<label class="field-label" for="text-pdf-size">Page size</label>
+							<select id="text-pdf-size" class="select" x-model="pageSize" @change="clearResult()">
+								<option value="a4">A4</option>
+								<option value="letter">Letter</option>
+							</select>
+						</div>
+						<div class="field">
+							<label class="field-label" for="text-pdf-font">Font</label>
+							<select id="text-pdf-font" class="select" x-model="fontKey" @change="clearResult()">
+								<option value="helvetica">Helvetica, sans serif</option>
+								<option value="times">Times, serif</option>
+								<option value="courier">Courier, monospace</option>
+							</select>
+						</div>
+						<div class="field">
+							<label class="field-label" for="text-pdf-margin">Margin (mm)</label>
+							<input id="text-pdf-margin" class="input" type="number" min="0" step="1" x-model.number="margin" @input="clearResult()" />
+						</div>
+					</div>
+					<div class="field-row">
+						<div class="field">
+							<label class="field-label" for="text-pdf-font-size">Font size (pt)</label>
+							<input id="text-pdf-font-size" class="input" type="number" min="6" max="36" step="1" x-model.number="fontSize" @input="clearResult()" />
+						</div>
+						<div class="field">
+							<label class="field-label" for="text-pdf-leading">Line spacing</label>
+							<input id="text-pdf-leading" class="input" type="number" min="1" max="2.5" step="0.05" x-model.number="lineHeight" @input="clearResult()" />
+						</div>
+					</div>
+					<p class="field-hint">
+						Uses the built-in PDF fonts, which cover Latin text. Characters outside that set, such as emoji or scripts like Arabic, Chinese, or Devanagari, are replaced with question marks.
+					</p>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="create()"
+							:disabled="!canCreate || !settingsValid"
+						>
+							<span x-text="processing ? 'Building PDF' : 'Create PDF'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span>Paginating text</span>
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="text-pdf-result-title">
+				<div>
+					<h2 id="text-pdf-result-title" class="result-title">Text PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="text = ''; clearResult()">Clear and start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerTextToPdfTool } from "../scripts/pdf/tools/text-to-pdf";
+		registerTextToPdfTool();
+	</script>
+</Layout>

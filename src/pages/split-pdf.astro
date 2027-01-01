@@ -1,0 +1,163 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Split PDF"
+	description="Extract page ranges, split every page, or cut a PDF into parts every few pages. Free, no upload, no watermark."
+	keywords="split pdf, extract pdf pages, pisah pdf, potong pdf, free pdf tools"
+>
+	<div class="tool-page" x-data="splitPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Organize pages"
+			title="Split PDF"
+			lede="Pull out a page range, split every page into its own file, or cut the document into parts of a fixed size."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Nothing leaves this tab.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<div class="notice notice--warning" x-show="notice" x-text="notice" x-cloak></div>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="split-file-title">
+				<div class="panel-head">
+					<h2 id="split-file-title" class="panel-title">Source file</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="resetFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span> · </span>
+							<span x-text="loading ? 'Reading pages' : pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading"></span>
+				</div>
+
+				<div class="field-stack" style="margin-top: 18px">
+					<div class="field">
+						<span class="field-label">How to split</span>
+						<div class="segmented-block" role="group" aria-label="Split mode">
+							<button
+								type="button"
+								class="segment-block"
+								:class="mode === 'ranges' && 'is-active'"
+								:aria-pressed="mode === 'ranges'"
+								@click="setMode('ranges')"
+							>
+								<strong>Extract pages</strong>
+								<span>Collect chosen pages into one PDF.</span>
+							</button>
+							<button
+								type="button"
+								class="segment-block"
+								:class="mode === 'each' && 'is-active'"
+								:aria-pressed="mode === 'each'"
+								@click="setMode('each')"
+							>
+								<strong>Every page</strong>
+								<span>One PDF per page, packed in a ZIP.</span>
+							</button>
+							<button
+								type="button"
+								class="segment-block"
+								:class="mode === 'every' && 'is-active'"
+								:aria-pressed="mode === 'every'"
+								@click="setMode('every')"
+							>
+								<strong>Fixed parts</strong>
+								<span>Several pages per PDF, packed in a ZIP.</span>
+							</button>
+						</div>
+					</div>
+
+					<div class="field" x-show="mode === 'ranges'">
+						<label class="field-label" for="split-ranges">Pages or ranges</label>
+						<input
+							id="split-ranges"
+							class="input"
+							type="text"
+							inputmode="numeric"
+							placeholder="1-3, 5, 8-10"
+							x-model="rangeInput"
+							@input="clearResult()"
+						/>
+						<p class="field-hint">Separate groups with commas. Groups are kept in the order you write them. Pages can repeat.</p>
+					</div>
+
+					<div class="field" x-show="mode === 'every'">
+						<label class="field-label" for="split-chunk">Pages per file</label>
+						<input
+							id="split-chunk"
+							class="input"
+							type="number"
+							min="1"
+							step="1"
+							x-model.number="chunkSize"
+						/>
+						<p class="field-hint">Each output PDF gets up to this many pages.</p>
+					</div>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="split()"
+							:disabled="!canSplit"
+						>
+							<span x-text="processing ? 'Splitting' : 'Split PDF'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status || 'Working'"></span>
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="split-result-title">
+				<div>
+					<h2 id="split-result-title" class="result-title">Split result is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						<span x-text="mode === 'ranges' ? 'Download split PDF' : 'Download ZIP'"></span>
+					</a>
+					<button type="button" class="btn btn-secondary" @click="resetFile()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerSplitPdfTool } from "../scripts/pdf/tools/split";
+		registerSplitPdfTool();
+	</script>
+</Layout>

@@ -1,0 +1,154 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="PDF to Images"
+	description="Convert PDF pages to PNG, JPG, or WebP images in your browser and download them as a ZIP. Free, no upload."
+	keywords="pdf to jpg, pdf to png, pdf to webp, pdf ke gambar, export pdf pages, free pdf tools"
+>
+	<div class="tool-page" x-data="pdfToImagesTool">
+		<ToolHeader
+			code="PDF"
+			group="Convert"
+			title="PDF to Images"
+			lede="Render each page as a PNG, JPG, or WebP file. Multi-page documents are packed into a ZIP as well, so you can take one file or all of them."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Pages are drawn locally and nothing is uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="pdf-images-file-title">
+				<div class="panel-head">
+					<h2 id="pdf-images-file-title" class="panel-title">Export settings</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span> · </span>
+							<span x-text="loading ? 'Reading pages' : pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading"></span>
+				</div>
+
+				<div class="field-stack" style="margin-top: 18px">
+					<div class="field">
+						<span class="field-label">Image format</span>
+						<div class="segmented" role="group" aria-label="Image format">
+							<button type="button" class="segment" :class="format === 'png' && 'is-active'" :aria-pressed="format === 'png'" @click="format = 'png'; clearResult()">PNG</button>
+							<button type="button" class="segment" :class="format === 'jpg' && 'is-active'" :aria-pressed="format === 'jpg'" @click="format = 'jpg'; clearResult()">JPG</button>
+							<button type="button" class="segment" :class="format === 'webp' && 'is-active'" :aria-pressed="format === 'webp'" @click="format = 'webp'; clearResult()">WebP</button>
+						</div>
+						<p class="field-hint" x-show="format === 'png'">PNG is lossless and best for text and line drawings. Files are larger.</p>
+						<p class="field-hint" x-show="format === 'jpg'">JPG is small and works everywhere. It has no transparency and adds slight compression artifacts.</p>
+						<p class="field-hint" x-show="format === 'webp'">WebP is small with good quality. It needs a modern browser to open.</p>
+					</div>
+
+					<div class="field-row">
+						<div class="field">
+							<label class="field-label" for="pdf-images-dpi">Resolution</label>
+							<select id="pdf-images-dpi" class="select" x-model.number="dpi" @change="clearResult()">
+								<option value="96">96 DPI, screen preview</option>
+								<option value="150">150 DPI, everyday use</option>
+								<option value="300">300 DPI, print quality</option>
+							</select>
+						</div>
+						<div class="field" x-show="qualityVisible">
+							<label class="field-label" for="pdf-images-quality">
+								Quality <span class="mono muted" x-text="Math.round(quality * 100) + '%'"></span>
+							</label>
+							<input
+								id="pdf-images-quality"
+								type="range"
+								min="0.4"
+								max="1"
+								step="0.02"
+								x-model.number="quality"
+								@input="clearResult()"
+							/>
+						</div>
+					</div>
+					<p class="field-hint">300 DPI on a long document produces large images and uses a lot of memory. Start with 150 DPI if you are unsure.</p>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="resultFiles.length > 0 ? 'btn-secondary' : 'btn-primary'"
+							@click="exportImages()"
+							:disabled="!canExport"
+						>
+							<span x-text="processing ? 'Rendering pages' : 'Export pages as ' + formatLabel"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+					<div x-show="processing" x-cloak>
+						<div class="progress-track" role="progressbar" aria-label="Export progress" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress">
+							<div class="progress-fill" :style="`width: ${progress}%`"></div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="resultFiles.length > 0" x-cloak aria-labelledby="pdf-images-result-title">
+				<div>
+					<h2 id="pdf-images-result-title" class="result-title" x-text="processing ? 'Rendering pages' : 'Images are ready'"></h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="button-row">
+					<a x-show="zip" class="btn btn-primary" :href="zip?.url" :download="zip?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download all as ZIP
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()" :disabled="processing">Start over</button>
+				</div>
+				<div class="result-files">
+					<template x-for="item in resultFiles" :key="item.name">
+						<div class="result-file">
+							<span class="mono small" x-text="item.name"></span>
+							<div class="button-row">
+								<span class="file-sub" x-text="formatSize(item.size)"></span>
+								<a
+									class="btn"
+									:class="resultFiles.length === 1 ? 'btn-primary' : 'btn-secondary'"
+									:href="item.url"
+									:download="item.name"
+									:aria-label="`Download ${item.name}`"
+								>Download</a>
+							</div>
+						</div>
+					</template>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerPdfToImagesTool } from "../scripts/pdf/tools/pdf-to-images";
+		registerPdfToImagesTool();
+	</script>
+</Layout>

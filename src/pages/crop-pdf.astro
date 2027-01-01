@@ -1,0 +1,141 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Crop PDF"
+	description="Trim PDF page margins by millimetres with a live crop preview. Free, local in your browser, no upload."
+	keywords="crop pdf, potong margin pdf, trim pdf, crop pdf pages, free pdf tools"
+>
+	<div class="tool-page" x-data="cropPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Organize pages"
+			title="Crop PDF"
+			lede="Trim the same margin on every page by millimetres. The preview shows page 1 with the visible area marked; pages with rotation are handled in their displayed orientation."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Nothing is uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="crop-file-title">
+				<div class="panel-head">
+					<h2 id="crop-file-title" class="panel-title">Crop settings</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span> · </span>
+							<span x-text="loading ? 'Reading pages' : pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading || previewLoading"></span>
+				</div>
+
+				<div class="workspace workspace--split" style="margin-top: 20px">
+					<div class="field-stack">
+						<p class="field-hint">Enter the margins to remove from each edge. Values are in millimetres.</p>
+						<div class="field-row">
+							<div class="field">
+								<label class="field-label" for="crop-top">Top margin (mm)</label>
+								<input id="crop-top" class="input" type="number" min="0" step="1" x-model.number="top" @input="clearResult()" />
+							</div>
+							<div class="field">
+								<label class="field-label" for="crop-right">Right margin (mm)</label>
+								<input id="crop-right" class="input" type="number" min="0" step="1" x-model.number="right" @input="clearResult()" />
+							</div>
+							<div class="field">
+								<label class="field-label" for="crop-bottom">Bottom margin (mm)</label>
+								<input id="crop-bottom" class="input" type="number" min="0" step="1" x-model.number="bottom" @input="clearResult()" />
+							</div>
+							<div class="field">
+								<label class="field-label" for="crop-left">Left margin (mm)</label>
+								<input id="crop-left" class="input" type="number" min="0" step="1" x-model.number="left" @input="clearResult()" />
+							</div>
+						</div>
+						<p class="field-hint">
+							Crop changes the visible page area. Content outside the crop stays in the file data, so do not use this to hide sensitive text.
+						</p>
+					</div>
+
+					<div>
+						<div class="crop-preview" x-show="preview" x-cloak>
+							<div class="crop-stage" style="overflow: hidden">
+								<img :src="preview?.url" alt="Preview of page 1 with crop area" width="800" height="1100" />
+								<div class="crop-box" :style="overlayStyle"></div>
+							</div>
+							<p class="field-hint">Page 1 preview. The dark area is cropped away.</p>
+						</div>
+						<p class="status-line" x-show="previewLoading" role="status">
+							<span class="spinner"></span>
+							<span>Rendering page preview</span>
+						</p>
+					</div>
+				</div>
+
+				<div class="notice notice--warning" x-show="preview && !cropValid" x-cloak>
+					These margins leave no visible page area. Reduce them to keep part of the page.
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="crop()"
+							:disabled="!canCrop"
+						>
+							<span x-text="processing ? 'Cropping' : 'Crop PDF'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="crop-result-title">
+				<div>
+					<h2 id="crop-result-title" class="result-title">Cropped PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download cropped PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerCropPdfTool } from "../scripts/pdf/tools/crop";
+		registerCropPdfTool();
+	</script>
+</Layout>

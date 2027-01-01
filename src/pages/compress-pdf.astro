@@ -1,0 +1,143 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Compress PDF"
+	description="Shrink PDF files by rebuilding pages as JPEG images. Free, runs in your browser, no upload and no watermark."
+	keywords="compress pdf, perkecil pdf, kompres pdf, reduce pdf size, free pdf tools"
+>
+	<div class="tool-page" x-data="compressPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Organize pages"
+			title="Compress PDF"
+			lede="Rebuild each page as a JPEG to reduce the file size. This is meant for scanned pages and image-heavy files; searchable text is flattened into the page image."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Nothing is uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="compress-file-title">
+				<div class="panel-head">
+					<h2 id="compress-file-title" class="panel-title">Source file</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span> · </span>
+							<span x-text="loading ? 'Reading pages' : pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading"></span>
+				</div>
+
+				<div class="field-stack" style="margin-top: 18px">
+					<div class="field">
+						<span class="field-label">Compression level</span>
+						<div class="segmented-block" role="group" aria-label="Compression level">
+							<button
+								type="button"
+								class="segment-block"
+								:class="preset === 'small' && 'is-active'"
+								:aria-pressed="preset === 'small'"
+								@click="setPreset('small')"
+							>
+								<strong>Smallest file</strong>
+								<span>96 DPI JPEG at lower quality. Best for plain scans.</span>
+							</button>
+							<button
+								type="button"
+								class="segment-block"
+								:class="preset === 'balanced' && 'is-active'"
+								:aria-pressed="preset === 'balanced'"
+								@click="setPreset('balanced')"
+							>
+								<strong>Balanced</strong>
+								<span>130 DPI JPEG. Good for most documents.</span>
+							</button>
+							<button
+								type="button"
+								class="segment-block"
+								:class="preset === 'detail' && 'is-active'"
+								:aria-pressed="preset === 'detail'"
+								@click="setPreset('detail')"
+							>
+								<strong>More detail</strong>
+								<span>180 DPI JPEG. Keeps small print clearer.</span>
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="compress()"
+							:disabled="!canCompress"
+						>
+							<span x-text="processing ? 'Compressing' : 'Compress PDF'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+					<div x-show="processing" x-cloak>
+						<div class="progress-track" role="progressbar" aria-label="Compression progress" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress">
+							<div class="progress-fill" :style="`width: ${progress}%`"></div>
+						</div>
+					</div>
+					<p class="field-hint">Each page is rendered as a JPEG image and placed on a new page. Text, links, and form fields become part of the image.</p>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="compress-result-title">
+				<div>
+					<h2 id="compress-result-title" class="result-title">Compressed PDF is ready</h2>
+					<p class="result-summary" x-text="sizeLine"></p>
+				</div>
+				<div class="notice notice--warning" x-show="resultSize >= originalSize">
+					This PDF is already tightly packaged, so rebuilding it as images did not help. Keep the original unless you need the pages flattened.
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download result
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerCompressPdfTool } from "../scripts/pdf/tools/compress";
+		registerCompressPdfTool();
+	</script>
+</Layout>

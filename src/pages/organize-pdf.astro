@@ -1,0 +1,169 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Organize PDF"
+	description="Reorder, rotate, and remove PDF pages with thumbnails. Free, runs locally in your browser, no upload."
+	keywords="organize pdf, reorder pdf pages, sort pdf, delete pdf pages, atur urutan pdf"
+>
+	<div class="tool-page" x-data="organizePdfTool" x-init="$nextTick()">
+		<ToolHeader
+			code="PDF"
+			group="Organize pages"
+			title="Organize PDF"
+			lede="Put pages in a new order, turn individual pages, and drop pages you do not need. The preview shows the real pages before you build the file."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Nothing is uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="organize-pages-title">
+				<div class="panel-head">
+					<div>
+						<h2 id="organize-pages-title" class="panel-title">Pages</h2>
+						<p class="panel-note" x-show="!loading" x-text="items.length + ' of ' + pageCount + ' pages kept'"></p>
+					</div>
+					<div class="button-row">
+						<button type="button" class="btn btn-secondary btn-tight" @click="resetOrder()" :disabled="loading || processing || !changed">
+							Reset pages
+						</button>
+						<button type="button" class="btn btn-ghost btn-tight" @click="resetAll()" :disabled="loading || processing">Remove file</button>
+					</div>
+				</div>
+
+				<div class="file-row" style="padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span> · </span>
+							<span x-text="pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+						</span>
+					</div>
+					<span class="status-line" x-show="loading" role="status">
+						<span class="spinner"></span>
+						<span x-text="'Building previews ' + progress + '%'"></span>
+					</span>
+				</div>
+
+				<div class="page-grid" style="margin-top: 16px" x-show="items.length > 0">
+					<template x-for="(item, index) in items" :key="item.uid">
+						<article class="page-card">
+							<div class="page-card-head">
+								<strong>Page <span x-text="index + 1"></span></strong>
+								<span class="page-card-label" x-show="item.sourceIndex + 1 !== index + 1" x-text="'from ' + (item.sourceIndex + 1)"></span>
+							</div>
+							<div class="thumb-frame">
+								<img
+									x-show="thumbs[item.sourceIndex]"
+									:src="thumbs[item.sourceIndex]"
+									:alt="'Preview of original page ' + (item.sourceIndex + 1)"
+									width="200"
+									height="280"
+									:style="`transform: rotate(${item.rotation}deg)`"
+								/>
+								<span class="thumb-placeholder" x-show="!thumbs[item.sourceIndex]">Loading</span>
+							</div>
+							<div class="page-card-actions">
+								<button
+									type="button"
+									class="icon-btn"
+									@click="move(index, -1)"
+									:disabled="index === 0 || processing"
+									:aria-label="`Move page ${index + 1} earlier`"
+									title="Move earlier"
+								>←</button>
+								<button
+									type="button"
+									class="icon-btn"
+									@click="move(index, 1)"
+									:disabled="index === items.length - 1 || processing"
+									:aria-label="`Move page ${index + 1} later`"
+									title="Move later"
+								>→</button>
+								<button
+									type="button"
+									class="icon-btn"
+									@click="rotate(index, 90)"
+									:disabled="processing"
+									:aria-label="`Rotate page ${index + 1} clockwise`"
+									title="Rotate clockwise"
+								>↻</button>
+								<button
+									type="button"
+									class="icon-btn icon-btn--danger"
+									@click="remove(index)"
+									:disabled="processing || items.length <= 1"
+									:aria-label="`Remove page ${index + 1}`"
+									title="Remove page"
+								>×</button>
+							</div>
+						</article>
+					</template>
+				</div>
+
+				<p class="notice" x-show="!loading && items.length === 1">
+					One page is left. A PDF needs at least one page, so the last page cannot be removed.
+				</p>
+				<p class="field-hint" x-show="loading">Long documents take a moment because every page is drawn for the preview.</p>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="organize()"
+							:disabled="!canOrganize"
+						>
+							<span x-text="processing ? 'Saving' : 'Save organized PDF'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="organize-result-title">
+				<div>
+					<h2 id="organize-result-title" class="result-title">Organized PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download organized PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="resetAll()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerOrganizePdfTool } from "../scripts/pdf/tools/organize";
+		registerOrganizePdfTool();
+	</script>
+</Layout>

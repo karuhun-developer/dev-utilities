@@ -1,0 +1,398 @@
+export type PdfGroupId = "organize" | "convert" | "edit" | "secure";
+
+export interface Tool {
+	href: string;
+	name: string;
+	desc: string;
+	tags: string;
+	group?: PdfGroupId;
+}
+
+export interface PdfGroup {
+	id: PdfGroupId;
+	label: string;
+	blurb: string;
+}
+
+export interface ToolCategory {
+	id: string;
+	code: string;
+	label: string;
+	blurb: string;
+	tools: Tool[];
+}
+
+export const pdfGroups: PdfGroup[] = [
+	{
+		id: "organize",
+		label: "Organize pages",
+		blurb: "Merge, split, reorder, rotate, crop, and number pages.",
+	},
+	{
+		id: "convert",
+		label: "Convert",
+		blurb: "Move between PDF and images or plain text.",
+	},
+	{
+		id: "edit",
+		label: "Edit and sign",
+		blurb: "Add a watermark or place a signature on a page.",
+	},
+	{
+		id: "secure",
+		label: "Secure",
+		blurb: "Encrypt a PDF or remove a password you already know.",
+	},
+];
+
+export const categories: ToolCategory[] = [
+	{
+		id: "pdf",
+		code: "PDF",
+		label: "PDF workbench",
+		blurb: "Every PDF tool runs in this tab. Files are not uploaded.",
+		tools: [
+			{
+				href: "/merge-pdf",
+				name: "Merge PDF",
+				desc: "Combine PDF files in the order you choose.",
+				tags: "merge combine join gabung satukan pdf urutan",
+				group: "organize",
+			},
+			{
+				href: "/split-pdf",
+				name: "Split PDF",
+				desc: "Extract pages, split by ranges, or cut every N pages.",
+				tags: "split pisah potong ekstrak halaman range extract",
+				group: "organize",
+			},
+			{
+				href: "/compress-pdf",
+				name: "Compress PDF",
+				desc: "Rebuild pages as smaller images when the result is lighter.",
+				tags: "compress kompres perkecil ukuran optimize",
+				group: "organize",
+			},
+			{
+				href: "/organize-pdf",
+				name: "Organize PDF",
+				desc: "Reorder, duplicate, and delete pages from thumbnails.",
+				tags: "organize atur urutkan sort hapus delete duplicate halaman",
+				group: "organize",
+			},
+			{
+				href: "/rotate-pdf",
+				name: "Rotate PDF",
+				desc: "Turn single pages or every page left or right.",
+				tags: "rotate putar balik halaman",
+				group: "organize",
+			},
+			{
+				href: "/crop-pdf",
+				name: "Crop PDF",
+				desc: "Trim page margins by millimetres and preview the crop.",
+				tags: "crop potong margin trim halaman",
+				group: "organize",
+			},
+			{
+				href: "/page-numbers-pdf",
+				name: "Page Numbers",
+				desc: "Stamp page numbers in a corner with your format.",
+				tags: "page numbers nomor halaman stamp",
+				group: "organize",
+			},
+			{
+				href: "/images-to-pdf",
+				name: "Images to PDF",
+				desc: "Turn JPG, PNG, WebP, GIF, or BMP files into one PDF.",
+				tags: "jpg png webp gambar foto image to pdf ke pdf",
+				group: "convert",
+			},
+			{
+				href: "/pdf-to-images",
+				name: "PDF to Images",
+				desc: "Render pages as PNG, JPG, or WebP and download a ZIP.",
+				tags: "pdf to jpg png webp gambar image export",
+				group: "convert",
+			},
+			{
+				href: "/pdf-to-text",
+				name: "PDF to Text",
+				desc: "Pull selectable text out of a PDF, page by page.",
+				tags: "pdf to text ekstrak teks txt",
+				group: "convert",
+			},
+			{
+				href: "/text-to-pdf",
+				name: "Text to PDF",
+				desc: "Lay out plain text on A4 or Letter pages.",
+				tags: "text to pdf teks buat pdf tulis",
+				group: "convert",
+			},
+			{
+				href: "/watermark-pdf",
+				name: "Watermark PDF",
+				desc: "Place a text watermark on every page with your chosen opacity.",
+				tags: "watermark cap air tanda air teks gambar",
+				group: "edit",
+			},
+			{
+				href: "/sign-pdf",
+				name: "Sign PDF",
+				desc: "Type, draw, or upload a signature and place it on a page.",
+				tags: "sign tanda tangan signature ttd",
+				group: "edit",
+			},
+			{
+				href: "/protect-pdf",
+				name: "Protect PDF",
+				desc: "Encrypt a PDF with a password you set.",
+				tags: "protect lindungi password sandi enkripsi encrypt",
+				group: "secure",
+			},
+			{
+				href: "/unlock-pdf",
+				name: "Unlock PDF",
+				desc: "Remove a PDF password when you know it.",
+				tags: "unlock buka kunci password sandi decrypt",
+				group: "secure",
+			},
+		],
+	},
+	{
+		id: "images",
+		code: "IMG",
+		label: "Images",
+		blurb: "Convert, crop, resize, and clean up still images.",
+		tools: [
+			{
+				href: "/remove-bg",
+				name: "Remove Background",
+				desc: "Erase image backgrounds with a local model and CPU fallback.",
+				tags: "remove background hapus latar belakang ai cutout",
+			},
+			{
+				href: "/image-converter",
+				name: "Image Converter",
+				desc: "Convert between JPG, PNG, WebP, BMP, ICO, GIF, and more.",
+				tags: "convert image gambar jpg png webp bmp ico gif format batch",
+			},
+			{
+				href: "/resize-image",
+				name: "Resize Image",
+				desc: "Set exact pixel dimensions with an aspect ratio lock.",
+				tags: "resize ubah ukuran dimensi width height",
+			},
+			{
+				href: "/scale-image",
+				name: "Scale Image",
+				desc: "Scale up or down by percentage with a live preview.",
+				tags: "scale skala persen zoom",
+			},
+			{
+				href: "/grayscale-image",
+				name: "Grayscale Image",
+				desc: "Apply a black and white luminance filter.",
+				tags: "grayscale hitam putih filter abu",
+			},
+			{
+				href: "/image-base64",
+				name: "Image to Base64",
+				desc: "Convert images to Base64 text and back.",
+				tags: "base64 encode decode image gambar",
+			},
+			{
+				href: "/trim-image",
+				name: "Trim Image Padding",
+				desc: "Remove transparent or solid-colour borders with tolerance.",
+				tags: "trim potong padding whitespace transparent border",
+			},
+			{
+				href: "/crop-image",
+				name: "Crop Image",
+				desc: "Crop with a selection box, ratio presets, and live preview.",
+				tags: "crop potong gambar aspect ratio",
+			},
+			{
+				href: "/image-to-svg",
+				name: "Image to SVG",
+				desc: "Trace raster images into scalable vector graphics.",
+				tags: "svg vector trace raster convert",
+			},
+			{
+				href: "/merge-images",
+				name: "Merge Images",
+				desc: "Stitch photos together horizontally or vertically.",
+				tags: "merge gabung stitch join combine foto",
+			},
+			{
+				href: "/add-watermark",
+				name: "Image Watermark",
+				desc: "Add text or image watermarks with placement controls.",
+				tags: "watermark gambar teks logo foto",
+			},
+			{
+				href: "/placeholder-generator",
+				name: "Placeholder Generator",
+				desc: "Build mock images and export PNG, SVG, WebP, or Base64.",
+				tags: "placeholder dummy mock image svg png webp base64",
+			},
+		],
+	},
+	{
+		id: "media",
+		code: "AV",
+		label: "Audio & Video",
+		blurb: "Work with video frames, backgrounds, and speech.",
+		tools: [
+			{
+				href: "/remove-video-bg",
+				name: "Remove Video Background",
+				desc: "Use local matting or chroma key and export transparent WebM.",
+				tags: "video remove background hapus latar webgpu chroma key green screen",
+			},
+			{
+				href: "/video-to-frames",
+				name: "Video to Frames",
+				desc: "Extract frames and snapshots as WebP, PNG, or JPG.",
+				tags: "video frames extract frame snapshot screenshot",
+			},
+			{
+				href: "/audio-to-srt",
+				name: "Audio to SRT",
+				desc: "Transcribe audio with local Whisper and edit SRT subtitles.",
+				tags: "audio subtitle srt whisper transcribe speech",
+			},
+		],
+	},
+	{
+		id: "text",
+		code: "TXT",
+		label: "Text & Writing",
+		blurb: "Count, shape, and reuse written text.",
+		tools: [
+			{
+				href: "/word-counter",
+				name: "Word Counter",
+				desc: "Count words, characters, sentences, and reading time.",
+				tags: "word counter hitung kata karakter kalimat reading time",
+			},
+			{
+				href: "/text-template",
+				name: "Text Template Editor",
+				desc: "Create reusable templates with [variables] saved on this device.",
+				tags: "template variable placeholder text editor",
+			},
+		],
+	},
+	{
+		id: "data",
+		code: "DEV",
+		label: "Data & Developer",
+		blurb: "Format, convert, and inspect structured data.",
+		tools: [
+			{
+				href: "/json-formatter",
+				name: "JSON Formatter",
+				desc: "Format, minify, and validate JSON.",
+				tags: "json format prettify validate minify",
+			},
+			{
+				href: "/json-csv-converter",
+				name: "JSON to CSV",
+				desc: "Convert JSON arrays to CSV and back.",
+				tags: "json csv convert table data",
+			},
+			{
+				href: "/timestamp-converter",
+				name: "Timestamp Converter",
+				desc: "Convert Unix timestamps to UTC and local time.",
+				tags: "unix timestamp date time convert utc",
+			},
+			{
+				href: "/url-encode-decode",
+				name: "URL Encode / Decode",
+				desc: "Encode or decode URL strings and query components.",
+				tags: "url encode decode percent encoding",
+			},
+		],
+	},
+	{
+		id: "security",
+		code: "KEY",
+		label: "Security & Generators",
+		blurb: "Hash, validate, and generate identifiers and secrets.",
+		tools: [
+			{
+				href: "/hash-generator",
+				name: "Hash Generator",
+				desc: "Compute MD5, SHA-1, SHA-256, and SHA-512 and compare digests.",
+				tags: "hash sha md5 sha256 checksum validate",
+			},
+			{
+				href: "/bcrypt-generator",
+				name: "Bcrypt Generator",
+				desc: "Generate and verify Bcrypt hashes with custom salt rounds.",
+				tags: "bcrypt hash password salt rounds",
+			},
+			{
+				href: "/random-string",
+				name: "Random String",
+				desc: "Generate random strings with custom length and character sets.",
+				tags: "random string password token key generate acak",
+			},
+			{
+				href: "/uuid-generator",
+				name: "UUID Generator",
+				desc: "Generate RFC 4122 version 4 identifiers.",
+				tags: "uuid guid v4 unique identifier",
+			},
+		],
+	},
+	{
+		id: "qr",
+		code: "QR",
+		label: "QR & Barcode",
+		blurb: "Create and read scannable codes.",
+		tools: [
+			{
+				href: "/qr-generator",
+				name: "QR Code Generator",
+				desc: "Generate a QR code from text or a URL and download PNG.",
+				tags: "qr code generate url text download",
+			},
+			{
+				href: "/qr-reader",
+				name: "QR Code Reader",
+				desc: "Scan QR codes from an image or a live camera.",
+				tags: "qr code scan read decode camera upload",
+			},
+			{
+				href: "/barcode-generator",
+				name: "Barcode Generator",
+				desc: "Generate CODE128, EAN, and UPC barcodes as PNG or SVG.",
+				tags: "barcode code128 ean upc generate",
+			},
+		],
+	},
+];
+
+export const pdfCategory = categories[0];
+
+export const totalTools = categories.reduce((sum, category) => sum + category.tools.length, 0);
+
+export function searchText(category: ToolCategory, tool: Tool): string {
+	const groupLabel = tool.group ? pdfGroups.find((group) => group.id === tool.group)?.label ?? "" : "";
+	return [tool.name, tool.desc, tool.tags, category.label, category.code, groupLabel]
+		.join(" ")
+		.toLowerCase();
+}
+
+export function toolsByPdfGroup(groupId: PdfGroupId): Tool[] {
+	return pdfCategory.tools.filter((tool) => tool.group === groupId);
+}
+
+export function isToolActive(pathname: string, href: string): boolean {
+	const clean = pathname.replace(/\/+$/, "") || "/";
+	return clean === href;
+}

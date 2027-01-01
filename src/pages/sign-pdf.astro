@@ -1,0 +1,242 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Sign PDF"
+	description="Type, draw, or upload a signature and place it on any PDF page. Free, local in your browser, no upload."
+	keywords="sign pdf, tanda tangan pdf, ttd pdf, add signature to pdf, free pdf tools"
+>
+	<div class="tool-page" x-data="signPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Edit and sign"
+			title="Sign PDF"
+			lede="Type, draw, or upload a signature image, then click the page preview to place it. This adds a visual signature, not a cryptographic digital signature."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Nothing is uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="sign-work-title">
+				<div class="panel-head">
+					<div>
+						<h2 id="sign-work-title" class="panel-title">Signature and placement</h2>
+						<p class="panel-note" x-show="!loading" x-text="file?.name + ' · ' + pageCount + (pageCount === 1 ? ' page' : ' pages')"></p>
+					</div>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove file</button>
+				</div>
+
+				<p class="status-line" x-show="loading || previewLoading" role="status">
+					<span class="spinner"></span>
+					<span x-text="loading ? 'Reading the PDF' : 'Rendering the page'"></span>
+				</p>
+
+				<div class="workspace workspace--split" style="margin-top: 16px">
+					<div class="field-stack">
+						<div class="sign-page-bar">
+							<button type="button" class="btn btn-secondary btn-tight" @click="previousPage()" :disabled="selectedPage <= 1 || processing">
+								Previous
+							</button>
+							<label class="sign-page-label" for="sign-page-input">
+								Page
+								<input
+									id="sign-page-input"
+									class="input"
+									type="number"
+									min="1"
+									:max="pageCount"
+									x-model.number="selectedPage"
+									@change="changePage(selectedPage)"
+									style="width: 76px; min-height: 36px; padding: 4px 8px"
+								/>
+								<span class="muted">of <span x-text="pageCount"></span></span>
+							</label>
+							<button type="button" class="btn btn-secondary btn-tight" @click="nextPage()" :disabled="selectedPage >= pageCount || processing">
+								Next
+							</button>
+						</div>
+
+						<div class="crop-preview">
+							<div
+								class="sign-stage"
+								@click="placeAt($event)"
+								x-show="preview"
+								x-cloak
+								role="img"
+								:aria-label="'Page ' + selectedPage + ' preview. Click to place the signature.'"
+							>
+								<img class="sign-page-img" :src="preview?.url" alt="" width="800" height="1100" />
+								<img
+									class="sign-overlay"
+									x-show="signatureReady"
+									:src="signatureUrl"
+									:style="overlayStyle"
+									alt="Signature position preview"
+									width="200"
+									height="80"
+								/>
+							</div>
+							<span class="spinner" x-show="previewLoading" x-cloak></span>
+							<p class="field-hint" x-show="preview && !previewLoading">
+								Click anywhere on the page to move the signature. Fine-tune it with the sliders.
+							</p>
+						</div>
+					</div>
+
+					<div class="field-stack">
+						<div class="field">
+							<span class="field-label">Signature source</span>
+							<div class="segmented" role="group" aria-label="Signature source">
+								<button type="button" class="segment" :class="signatureKind === 'type' && 'is-active'" :aria-pressed="signatureKind === 'type'" @click="setKind('type')">Type</button>
+								<button type="button" class="segment" :class="signatureKind === 'draw' && 'is-active'" :aria-pressed="signatureKind === 'draw'" @click="setKind('draw')">Draw</button>
+								<button type="button" class="segment" :class="signatureKind === 'upload' && 'is-active'" :aria-pressed="signatureKind === 'upload'" @click="setKind('upload')">Upload</button>
+							</div>
+						</div>
+
+						<div x-show="signatureKind === 'type'" class="field-stack">
+							<div class="field">
+								<label class="field-label" for="sign-typed-name">Name to sign</label>
+								<input
+									id="sign-typed-name"
+									class="input"
+									type="text"
+									maxlength="60"
+									placeholder="Type your name"
+									x-model="typedName"
+									@input="updateTypedSignature()"
+								/>
+							</div>
+							<div class="field">
+								<label class="field-label" for="sign-typed-font">Lettering style</label>
+								<select id="sign-typed-font" class="select" x-model="signatureFont" @change="updateTypedSignature()">
+									<option value="script">Script</option>
+									<option value="serif">Italic serif</option>
+								</select>
+								<p class="field-hint">The style uses fonts already on your device, so the preview is exactly what gets placed in the PDF.</p>
+							</div>
+						</div>
+
+						<div x-show="signatureKind === 'draw'" class="field-stack">
+							<div class="field">
+								<label class="field-label" for="sign-pad">Draw your signature</label>
+								<canvas
+									id="sign-pad"
+									x-ref="pad"
+									class="signature-pad"
+									width="720"
+									height="260"
+									@pointerdown.prevent="startDraw($event)"
+									@pointermove.prevent="moveDraw($event)"
+									@pointerup.prevent="endDraw($event)"
+									@pointercancel.prevent="endDraw($event)"
+								></canvas>
+								<p class="field-hint">Use a mouse, pen, or finger. The drawing is trimmed to the ink when it is placed.</p>
+							</div>
+							<div class="button-row">
+								<button type="button" class="btn btn-secondary btn-tight" @click="clearPad()" :disabled="!hasDrawing">Clear drawing</button>
+							</div>
+						</div>
+
+						<div x-show="signatureKind === 'upload'" class="field-stack">
+							<div class="field">
+								<label class="field-label" for="sign-upload">Signature image</label>
+								<input
+									id="sign-upload"
+									class="input"
+									type="file"
+									accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+									@change="onUpload($event)"
+								/>
+								<p class="field-hint">PNG with a transparent background gives the cleanest result. JPG and WebP files keep their background.</p>
+								<p class="field-hint" x-show="uploadedName">Using: <span x-text="uploadedName"></span></p>
+							</div>
+						</div>
+
+						<div class="signature-status" x-show="signatureReady" x-cloak>
+							<img class="signature-preview" :src="signatureUrl" alt="Signature preview" width="200" height="80" />
+							<div class="button-row">
+								<span class="field-hint">Signature ready</span>
+								<button type="button" class="btn btn-ghost btn-tight" @click="resetSignature()">Reset signature</button>
+							</div>
+						</div>
+						<p class="field-hint" x-show="!signatureReady">Add a signature above, then place it on the page preview.</p>
+
+						<div class="field-stack" x-show="signatureReady && preview" x-cloak>
+							<div class="field">
+								<label class="field-label" for="sign-pos-x">Horizontal position <span class="mono muted" x-text="Math.round(posX) + '%'"></span></label>
+								<input id="sign-pos-x" type="range" min="3" max="97" step="1" x-model.number="posX" @input="clearResult()" />
+							</div>
+							<div class="field">
+								<label class="field-label" for="sign-pos-y">Vertical position <span class="mono muted" x-text="Math.round(posY) + '%'"></span></label>
+								<input id="sign-pos-y" type="range" min="3" max="97" step="1" x-model.number="posY" @input="clearResult()" />
+							</div>
+							<div class="field">
+								<label class="field-label" for="sign-width">Signature width <span class="mono muted" x-text="widthPct + '% of page'"></span></label>
+								<input id="sign-width" type="range" min="8" max="60" step="1" x-model.number="widthPct" @input="clearResult()" />
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="sign()"
+							:disabled="!canSign"
+						>
+							<span x-text="processing ? 'Signing' : 'Sign PDF'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+						<span class="field-hint" x-show="!signatureReady">Add a signature first.</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="sign-result-title">
+				<div>
+					<h2 id="sign-result-title" class="result-title">Signed PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+					<p class="field-hint">The signature is a drawn image on the page. It does not certify the document or lock it from further edits.</p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download signed PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerSignPdfTool } from "../scripts/pdf/tools/sign";
+		registerSignPdfTool();
+	</script>
+</Layout>

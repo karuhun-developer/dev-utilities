@@ -1,0 +1,155 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Rotate PDF"
+	description="Turn all pages or selected pages of a PDF clockwise, counterclockwise, or upside down. Free and local in your browser."
+	keywords="rotate pdf, putar pdf, balik pdf, turn pdf pages, free pdf tools"
+>
+	<div class="tool-page" x-data="rotatePdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Organize pages"
+			title="Rotate PDF"
+			lede="Turn every page or only the ones you list. Rotation is saved into the PDF page data, so other viewers show the new orientation."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Nothing is uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="rotate-file-title">
+				<div class="panel-head">
+					<h2 id="rotate-file-title" class="panel-title">Source file</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span> · </span>
+							<span x-text="loading ? 'Reading pages' : pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading || previewLoading"></span>
+				</div>
+
+				<div class="workspace workspace--split" style="margin-top: 20px">
+					<div class="field-stack">
+						<div class="field">
+							<span class="field-label">Turn direction</span>
+							<div class="segmented" role="group" aria-label="Rotation angle">
+								<button type="button" class="segment" :class="angle === -90 && 'is-active'" :aria-pressed="angle === -90" @click="setAngle(-90)">
+									Counterclockwise 90°
+								</button>
+								<button type="button" class="segment" :class="angle === 90 && 'is-active'" :aria-pressed="angle === 90" @click="setAngle(90)">
+									Clockwise 90°
+								</button>
+								<button type="button" class="segment" :class="angle === 180 && 'is-active'" :aria-pressed="angle === 180" @click="setAngle(180)">
+									180°
+								</button>
+							</div>
+						</div>
+
+						<div class="field">
+							<span class="field-label">Pages to turn</span>
+							<div class="segmented" role="group" aria-label="Pages to rotate">
+								<button type="button" class="segment" :class="scope === 'all' && 'is-active'" :aria-pressed="scope === 'all'" @click="setScope('all')">
+									All pages
+								</button>
+								<button type="button" class="segment" :class="scope === 'range' && 'is-active'" :aria-pressed="scope === 'range'" @click="setScope('range')">
+									Selected pages
+								</button>
+							</div>
+						</div>
+
+						<div class="field" x-show="scope === 'range'">
+							<label class="field-label" for="rotate-range">Pages or ranges</label>
+							<input
+								id="rotate-range"
+								class="input"
+								type="text"
+								inputmode="numeric"
+								placeholder="1, 3-5"
+								x-model="rangeInput"
+								@input="clearResult()"
+							/>
+							<p class="field-hint">Separate groups with commas, for example 1, 3-5, 8.</p>
+						</div>
+					</div>
+
+					<div class="crop-preview" x-show="preview" x-cloak>
+						<div class="crop-stage" style="padding: 12px; background: var(--surface)">
+							<img
+								class="preview-img"
+								:src="preview"
+								alt="Preview of page 1"
+								width="200"
+								height="280"
+								:style="`transform: rotate(${angle}deg)`"
+							/>
+						</div>
+						<p class="field-hint">Page 1 preview, turned by the selected angle.</p>
+					</div>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="rotate()"
+							:disabled="!canRotate"
+						>
+							<span x-text="processing ? 'Rotating' : 'Rotate PDF'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="rotate-result-title">
+				<div>
+					<h2 id="rotate-result-title" class="result-title">Rotated PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download rotated PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerRotatePdfTool } from "../scripts/pdf/tools/rotate";
+		registerRotatePdfTool();
+	</script>
+</Layout>

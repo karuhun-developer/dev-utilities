@@ -1,0 +1,164 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Images to PDF"
+	description="Combine JPG, PNG, WebP, GIF, or BMP images into one PDF in the order you choose. Free, local, no upload."
+	keywords="images to pdf, jpg to pdf, png to pdf, foto ke pdf, gambar ke pdf, free pdf tools"
+>
+	<div class="tool-page" x-data="imagesToPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Convert"
+			title="Images to PDF"
+			lede="Put one image on each page and export a single PDF. Images are decoded in this tab, so WebP, GIF, and BMP files work too."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop images here or <span>browse</span></span>
+				<span class="dropzone-hint">JPG, PNG, WebP, GIF, or BMP. Add as many as you need. Nothing is uploaded.</span>
+				<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.bmp" multiple class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="items.length > 0" x-cloak aria-labelledby="images-list-title">
+				<div class="panel-head">
+					<div>
+						<h2 id="images-list-title" class="panel-title">Images in order</h2>
+						<p class="panel-note" x-text="validItems.length + (validItems.length === 1 ? ' image ready' : ' images ready')"></p>
+					</div>
+					<button type="button" class="btn btn-ghost btn-tight" @click="clearAll()" :disabled="processing">Clear all</button>
+				</div>
+
+				<div class="file-list">
+					<template x-for="(item, index) in items" :key="item.id">
+						<div class="file-row">
+							<div class="file-inline">
+								<span class="thumb-mini"><img :src="item.previewUrl" alt="" width="56" height="56" /></span>
+								<div class="file-meta">
+									<span class="file-name" x-text="item.name"></span>
+									<span class="file-sub">
+										<span x-text="formatSize(item.size)"></span>
+										<span> · </span>
+										<span x-text="item.error ? 'Unreadable' : item.width + ' × ' + item.height + ' px'"></span>
+									</span>
+									<span class="field-hint" x-show="item.error" x-text="item.error" style="color: var(--danger)"></span>
+								</div>
+							</div>
+							<div class="file-actions">
+								<button
+									type="button"
+									class="btn btn-secondary btn-tight"
+									@click="move(index, -1)"
+									:disabled="index === 0 || processing"
+									:aria-label="`Move ${item.name} earlier`"
+								>Earlier</button>
+								<button
+									type="button"
+									class="btn btn-secondary btn-tight"
+									@click="move(index, 1)"
+									:disabled="index === items.length - 1 || processing"
+									:aria-label="`Move ${item.name} later`"
+								>Later</button>
+								<button
+									type="button"
+									class="btn btn-ghost btn-tight"
+									@click="remove(index)"
+									:disabled="processing"
+									:aria-label="`Remove ${item.name}`"
+								>Remove</button>
+							</div>
+						</div>
+					</template>
+				</div>
+
+				<div class="field-stack" style="margin-top: 20px">
+					<div class="field-row">
+						<div class="field">
+							<label class="field-label" for="images-page-size">Page size</label>
+							<select id="images-page-size" class="select" x-model="pageSize" @change="clearResult()">
+								<option value="a4">A4</option>
+								<option value="letter">Letter</option>
+								<option value="match">Match image size</option>
+							</select>
+						</div>
+						<div class="field" x-show="pageSize !== 'match'">
+							<label class="field-label" for="images-orientation">Orientation</label>
+							<select id="images-orientation" class="select" x-model="orientation" @change="clearResult()">
+								<option value="auto">Auto, follow the image</option>
+								<option value="portrait">Portrait</option>
+								<option value="landscape">Landscape</option>
+							</select>
+						</div>
+						<div class="field">
+							<label class="field-label" for="images-margin">Margin (mm)</label>
+							<input id="images-margin" class="input" type="number" min="0" step="1" x-model.number="margin" @input="clearResult()" />
+						</div>
+					</div>
+					<p class="field-hint">
+						<span x-show="pageSize === 'match'">Match image size creates pages at 96 DPI, plus the margin around each image.</span>
+						<span x-show="pageSize !== 'match'">Each image is scaled to fit inside the page margins without cropping.</span>
+					</p>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="create()"
+							:disabled="!canCreate || !marginValid"
+						>
+							<span x-text="processing ? 'Building PDF' : 'Create PDF from images'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+					<div x-show="processing" x-cloak>
+						<div class="progress-track" role="progressbar" aria-label="PDF progress" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress">
+							<div class="progress-fill" :style="`width: ${progress}%`"></div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="images-result-title">
+				<div>
+					<h2 id="images-result-title" class="result-title">Image PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="clearAll()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerImagesToPdfTool } from "../scripts/pdf/tools/images-to-pdf";
+		registerImagesToPdfTool();
+	</script>
+</Layout>

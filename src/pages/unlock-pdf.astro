@@ -1,0 +1,115 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Unlock PDF"
+	description="Remove a password from a PDF when you already know it. Free, runs locally in your browser, no upload."
+	keywords="unlock pdf, remove pdf password, hapus sandi pdf, buka kunci pdf, decrypt pdf, free pdf tools"
+>
+	<div class="tool-page" x-data="unlockPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Secure"
+			title="Unlock PDF"
+			lede="Remove a password from a PDF when you know the current one. This is not a password cracker; it decrypts the file locally and saves a clean copy that opens without a password."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="lock" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. It stays in this browser tab.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="unlock-file-title">
+				<div class="panel-head">
+					<h2 id="unlock-file-title" class="panel-title">Current password</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub" x-text="formatSize(file?.size ?? 0)"></span>
+					</div>
+				</div>
+
+				<div class="field-stack" style="margin-top: 18px">
+					<div class="field">
+						<label class="field-label" for="unlock-password">Password</label>
+						<input
+							id="unlock-password"
+							class="input"
+							:type="showPassword ? 'text' : 'password'"
+							autocomplete="current-password"
+							x-model="password"
+							@input="clearResult()"
+						/>
+						<p class="field-hint">
+							Enter the password that opens this PDF. If the file opens without a password but blocks printing or editing, leave this empty.
+						</p>
+					</div>
+					<label class="checkbox-row" style="min-height: 0">
+						<input type="checkbox" x-model="showPassword" />
+						<span>Show password while typing</span>
+					</label>
+					<div class="notice">
+						<strong>Only use this on files you are allowed to change.</strong> The page does not guess passwords and cannot unlock a file when the password is unknown.
+					</div>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="unlock()"
+							:disabled="!canUnlock"
+						>
+							<span x-text="processing ? 'Unlocking' : 'Unlock PDF'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="unlock-result-title">
+				<div>
+					<h2 id="unlock-result-title" class="result-title">Unlocked PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download unlocked PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Unlock another file</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerUnlockPdfTool } from "../scripts/pdf/tools/unlock";
+		registerUnlockPdfTool();
+	</script>
+</Layout>

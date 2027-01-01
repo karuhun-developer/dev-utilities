@@ -1,0 +1,132 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Protect PDF"
+	description="Encrypt a PDF with AES-256 and a password you choose. Free, local in your browser, no upload and no account."
+	keywords="protect pdf, password pdf, encrypt pdf, kunci pdf, sandi pdf, free pdf tools"
+>
+	<div class="tool-page" x-data="protectPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Secure"
+			title="Protect PDF"
+			lede="Lock a PDF with a password using AES-256 encryption. The file is encrypted in this tab before it is saved; neither the file nor the password is sent anywhere."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="lock" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. It stays in this browser tab.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="protect-file-title">
+				<div class="panel-head">
+					<h2 id="protect-file-title" class="panel-title">Password</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span> · </span>
+							<span x-text="loading ? 'Reading pages' : pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading"></span>
+				</div>
+
+				<div class="field-stack" style="margin-top: 18px">
+					<div class="field-row">
+						<div class="field">
+							<label class="field-label" for="protect-password">Password</label>
+							<input
+								id="protect-password"
+								class="input"
+								:type="showPassword ? 'text' : 'password'"
+								autocomplete="new-password"
+								x-model="password"
+								@input="clearResult()"
+							/>
+						</div>
+						<div class="field">
+							<label class="field-label" for="protect-confirm">Repeat password</label>
+							<input
+								id="protect-confirm"
+								class="input"
+								:type="showPassword ? 'text' : 'password'"
+								autocomplete="new-password"
+								x-model="confirmPassword"
+								@input="clearResult()"
+							/>
+						</div>
+					</div>
+					<label class="checkbox-row" style="min-height: 0">
+						<input type="checkbox" x-model="showPassword" />
+						<span>Show passwords while typing</span>
+					</label>
+					<p class="field-hint" x-text="passwordHint"></p>
+					<div class="notice">
+						<strong>There is no password recovery.</strong> The PDF is encrypted before it is saved to your device. If you forget the password, the file cannot be opened by this or any other PDF tool.
+					</div>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="protect()"
+							:disabled="!canProtect"
+						>
+							<span x-text="processing ? 'Encrypting' : 'Protect PDF'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+					<p class="field-hint">Uses 256-bit AES encryption, the strongest password protection in the PDF standard. Older viewers may still ask for a password, which is expected.</p>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="protect-result-title">
+				<div>
+					<h2 id="protect-result-title" class="result-title">Protected PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download protected PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Protect another file</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerProtectPdfTool } from "../scripts/pdf/tools/protect";
+		registerProtectPdfTool();
+	</script>
+</Layout>
