@@ -26,7 +26,7 @@ export const pdfGroups: PdfGroup[] = [
 	{
 		id: "organize",
 		label: "Organize pages",
-		blurb: "Merge, split, reorder, rotate, crop, and number pages.",
+		blurb: "Merge, split, reorder, rotate, crop, resize, and number pages.",
 	},
 	{
 		id: "convert",
@@ -92,6 +92,13 @@ export const categories: ToolCategory[] = [
 				name: "Crop PDF",
 				desc: "Trim page margins by millimetres and preview the crop.",
 				tags: "crop potong margin trim halaman",
+				group: "organize",
+			},
+			{
+				href: "/resize-pdf",
+				name: "Resize PDF",
+				desc: "Fit pages to A4 or Letter and add margins without flattening text.",
+				tags: "resize ubah ukuran a4 letter scale skala margin halaman",
 				group: "organize",
 			},
 			{

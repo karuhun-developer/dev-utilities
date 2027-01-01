@@ -1,0 +1,132 @@
+﻿---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Resize PDF"
+	description="Fit PDF pages to A4 or Letter, choose portrait or landscape, and add margins. Free and local in your browser."
+	keywords="resize pdf, ubah ukuran pdf, a4 letter, scale pdf pages, free pdf tools"
+>
+	<div class="tool-page" x-data="resizePdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Organize pages"
+			title="Resize PDF"
+			lede="Fit every page to A4 or Letter with optional margins. Page text and vectors are scaled in place, so the PDF stays sharp and selectable."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Nothing is uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="resize-file-title">
+				<div class="panel-head">
+					<h2 id="resize-file-title" class="panel-title">Source file</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span> Â· </span>
+							<span x-text="loading ? 'Reading pages' : pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading"></span>
+				</div>
+
+				<div class="field-stack" style="margin-top: 20px">
+					<div class="field-row field-row--3">
+						<div class="field">
+							<label class="field-label" for="resize-page-size">Page size</label>
+							<select id="resize-page-size" class="select" x-model="pageSize" @change="clearResult()">
+								<option value="a4">A4</option>
+								<option value="letter">Letter</option>
+							</select>
+						</div>
+						<div class="field">
+							<label class="field-label" for="resize-orientation">Orientation</label>
+							<select id="resize-orientation" class="select" x-model="orientation" @change="clearResult()">
+								<option value="auto">Match each page</option>
+								<option value="portrait">Portrait</option>
+								<option value="landscape">Landscape</option>
+							</select>
+						</div>
+						<div class="field">
+							<label class="field-label" for="resize-margin">Margin (mm)</label>
+							<input
+								id="resize-margin"
+								class="input"
+								type="number"
+								min="0"
+								max="50"
+								step="1"
+								x-model.number="margin"
+								@input="clearResult()"
+							/>
+						</div>
+					</div>
+					<p class="field-hint">
+						Pages are scaled proportionally and centered. Matching orientation keeps landscape pages landscape. Margins are applied on all four sides.
+					</p>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="resize()"
+							:disabled="!canResize"
+						>
+							<span x-text="processing ? 'Resizing' : 'Resize PDF'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="resize-result-title">
+				<div>
+					<h2 id="resize-result-title" class="result-title">Resized PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download resized PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerResizePdfTool } from "../scripts/pdf/tools/resize";
+		registerResizePdfTool();
+	</script>
+</Layout>
