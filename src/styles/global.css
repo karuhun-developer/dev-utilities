@@ -926,6 +926,43 @@
 		padding: 6px 0;
 	}
 
+	.panel-stack {
+		display: grid;
+		gap: 20px;
+		align-content: start;
+		min-width: 0;
+	}
+
+	.workspace-span {
+		grid-column: 1 / -1;
+	}
+
+	.html-preview-frame {
+		border: 1px solid var(--line);
+		border-radius: var(--radius-control);
+		background: var(--paper);
+		padding: 12px;
+	}
+
+	.html-preview-shell {
+		max-height: 600px;
+		overflow: auto;
+	}
+
+	.html-preview-page {
+		margin: 0 auto;
+		overflow: hidden;
+		background: #ffffff;
+		box-shadow: 0 1px 3px rgba(29, 27, 22, 0.18);
+	}
+
+	.html-preview-page iframe {
+		display: block;
+		border: 0;
+		background: #ffffff;
+		transform-origin: top left;
+	}
+
 	.compare-files {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));

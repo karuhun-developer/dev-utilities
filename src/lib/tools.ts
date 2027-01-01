@@ -31,7 +31,7 @@ export const pdfGroups: PdfGroup[] = [
 	{
 		id: "convert",
 		label: "Convert",
-		blurb: "Make scans searchable and move between PDF, PowerPoint, images, and text.",
+		blurb: "Make scans searchable and convert between PDF, HTML, PowerPoint, images, and text.",
 	},
 	{
 		id: "edit",
@@ -155,6 +155,13 @@ export const categories: ToolCategory[] = [
 				name: "OCR PDF",
 				desc: "Add a hidden searchable text layer to scanned PDF pages.",
 				tags: "ocr scan pindai teks searchable pdf gambar jadi teks bahasa indonesia",
+				group: "convert",
+			},
+			{
+				href: "/html-to-pdf",
+				name: "HTML to PDF",
+				desc: "Render HTML markup or an .html file into A4 or Letter pages with a live preview.",
+				tags: "html to pdf html ke pdf convert markup css page web",
 				group: "convert",
 			},
 			{

@@ -1,0 +1,167 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="HTML to PDF"
+	description="Turn HTML markup or an HTML file into a PDF with a live preview. Choose A4 or Letter, orientation, and margins. Local and free."
+	keywords="html to pdf, html ke pdf, convert html to pdf, html file to pdf, free pdf tools"
+>
+	<div class="tool-page" x-data="htmlToPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Convert"
+			title="HTML to PDF"
+			lede="Paste HTML or load an HTML file, check the live page preview, then save it as an A4 or Letter PDF. Markup and CSS are rendered locally in your browser."
+		/>
+
+		<div class="workspace workspace--split">
+			<div class="panel-stack">
+				<section class="panel" aria-labelledby="html-source-title">
+					<div class="panel-head">
+						<h2 id="html-source-title" class="panel-title">HTML source</h2>
+						<div class="button-row" style="gap: 8px">
+							<span class="panel-note mono" x-text="characterCount + ' characters'"></span>
+							<button type="button" class="btn btn-ghost btn-tight" @click="openHtmlFile()" :disabled="processing">Load .html</button>
+						</div>
+					</div>
+					<input id="html-file-input" type="file" accept=".html,.htm,text/html" class="sr-only" @change="onHtmlFile($event)" />
+					<label class="field-label" for="html-source-input">Markup to render</label>
+					<textarea
+						id="html-source-input"
+						class="textarea textarea--code"
+						style="margin-top: 6px; min-height: 260px"
+						placeholder="<h1>Quarterly report</h1>&#10;<p>Paste HTML here or load an .html file.</p>"
+						x-model="html"
+						@input="onHtmlInput()"
+						:disabled="processing"
+						spellcheck="false"
+					></textarea>
+					<p class="field-hint" style="margin-top: 8px">
+						Fragments get a small base style with readable sans serif text. Full HTML documents keep their own markup and CSS. Scripts do not run.
+					</p>
+				</section>
+
+				<section class="panel" aria-labelledby="html-settings-title">
+					<div class="panel-head">
+						<h2 id="html-settings-title" class="panel-title">Page settings</h2>
+					</div>
+					<div class="field-stack">
+						<div class="field-row field-row--3">
+							<div class="field">
+								<label class="field-label" for="html-page-size">Page size</label>
+								<select id="html-page-size" class="select" x-model="pageSize" :disabled="processing" @change="clearResult(); refreshPreview()">
+									<option value="a4">A4</option>
+									<option value="letter">Letter</option>
+								</select>
+							</div>
+							<div class="field">
+								<label class="field-label" for="html-orientation">Orientation</label>
+								<select id="html-orientation" class="select" x-model="orientation" :disabled="processing" @change="clearResult(); refreshPreview()">
+									<option value="portrait">Portrait</option>
+									<option value="landscape">Landscape</option>
+								</select>
+							</div>
+							<div class="field">
+								<label class="field-label" for="html-margin">Margin (mm)</label>
+								<input
+									id="html-margin"
+									class="input"
+									type="number"
+									min="0"
+									max="25"
+									step="1"
+									x-model.number="margin"
+									:disabled="processing"
+									@input="clearResult(); refreshPreview()"
+								/>
+							</div>
+						</div>
+						<p class="field-hint">
+							Content is laid out at the page width and sliced at the page height, so long pages continue onto the next sheet. Text is saved as a page image, not selectable text. Images, fonts, and stylesheets linked by URL are fetched from those addresses.
+						</p>
+						<div class="status-box">
+							<div class="button-row">
+								<button
+									type="button"
+									class="btn"
+									:class="result ? 'btn-secondary' : 'btn-primary'"
+									@click="convert()"
+									:disabled="!canConvert"
+								>
+									<span x-text="processing ? 'Converting HTML' : 'Convert to PDF'"></span>
+								</button>
+								<span class="status-line" x-show="processing" role="status">
+									<span class="spinner"></span>
+									<span x-text="status"></span>
+								</span>
+							</div>
+							<div x-show="processing" x-cloak style="margin-top: 12px">
+								<div class="progress-track" role="progressbar" aria-label="HTML to PDF progress" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress">
+									<div class="progress-fill" :style="`width: ${progress}%`"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+
+			<section class="panel" aria-labelledby="html-preview-title">
+				<div class="panel-head">
+					<h2 id="html-preview-title" class="panel-title">Live preview</h2>
+					<span class="panel-note mono" x-text="pageSizeLabel"></span>
+				</div>
+				<p class="field-hint" x-show="!hasHtml">Paste HTML or load an .html file to see the page preview here.</p>
+				<div class="html-preview-frame" x-show="hasHtml" x-cloak>
+					<div id="html-preview-shell" class="html-preview-shell">
+						<div
+							class="html-preview-page"
+							:style="`width: ${previewPageWidth}px; height: ${previewPageHeight}px`"
+						>
+							<iframe
+								id="html-preview-frame"
+								title="HTML page preview"
+								sandbox="allow-same-origin"
+								:srcdoc="previewDocument"
+								@load="onPreviewLoad()"
+								:style="`width: ${usableWidthPx}px; height: ${previewHeight}px; transform: scale(${previewScale})`"
+							></iframe>
+						</div>
+					</div>
+				</div>
+				<p class="field-hint" style="margin-top: 10px" x-show="hasHtml" x-cloak>
+					Previewed at the chosen page width. At the selected paper size this HTML fills
+					<span x-text="estimatedPages === 1 ? '1 page' : estimatedPages + ' pages'"></span>.
+					Long content scrolls inside this panel.
+				</p>
+			</section>
+
+			<div class="notice notice--error workspace-span" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box workspace-span" x-show="result" x-cloak aria-labelledby="html-result-title">
+				<div>
+					<h2 id="html-result-title" class="result-title">HTML PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="clearResult()">Convert again</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerHtmlToPdfTool } from "../scripts/pdf/tools/html-to-pdf";
+		registerHtmlToPdfTool();
+	</script>
+</Layout>
