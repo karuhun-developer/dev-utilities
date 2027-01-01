@@ -1,0 +1,140 @@
+﻿---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Redact PDF"
+	description="Black out sensitive areas in a PDF and flatten the redacted pages. Free and local in your browser."
+	keywords="redact pdf, hapus data sensitif, sensor pdf, black out pdf, free pdf tools"
+>
+	<div class="tool-page" x-data="redactPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Secure"
+			title="Redact PDF"
+			lede="Draw black boxes over private details, then apply them. Pages with redactions are flattened to images so the hidden content cannot be copied out of the PDF."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Nothing is uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="redact-work-title">
+				<div class="panel-head">
+					<div>
+						<h2 id="redact-work-title" class="panel-title">Mark areas to redact</h2>
+						<p class="panel-note" x-show="!loading" x-text="file?.name + ' Â· ' + pageCount + (pageCount === 1 ? ' page' : ' pages')"></p>
+					</div>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove file</button>
+				</div>
+
+				<div class="sign-page-bar">
+					<button type="button" class="btn btn-secondary btn-tight" @click="previousPage()" :disabled="selectedPage <= 1 || previewLoading || processing">Previous</button>
+					<label class="sign-page-label" for="redact-page-input">
+						Page
+						<input
+							id="redact-page-input"
+							class="input"
+							type="number"
+							min="1"
+							:max="pageCount"
+							x-model.number="selectedPage"
+							@change="changePage(selectedPage)"
+							style="width: 76px; min-height: 36px; padding: 4px 8px"
+						/>
+						<span class="muted">of <span x-text="pageCount"></span></span>
+					</label>
+					<button type="button" class="btn btn-secondary btn-tight" @click="nextPage()" :disabled="selectedPage >= pageCount || previewLoading || processing">Next</button>
+					<span class="panel-note" x-text="regions.length + (regions.length === 1 ? ' mark' : ' marks')"></span>
+				</div>
+
+				<div class="crop-preview" style="margin-top: 14px">
+					<p class="status-line" x-show="loading || previewLoading" role="status">
+						<span class="spinner"></span>
+						<span x-text="loading ? 'Reading the PDF' : 'Rendering the page'"></span>
+					</p>
+					<div
+						class="crop-stage redact-stage"
+						x-show="preview && !previewLoading"
+						x-cloak
+						@pointerdown.prevent="startDraw($event)"
+						@pointermove.prevent="moveDraw($event)"
+						@pointerup.prevent="endDraw($event)"
+						@pointercancel.prevent="endDraw($event)"
+					>
+						<img :src="preview?.url" alt="PDF page preview for redaction" width="800" height="1100" draggable="false" />
+						<template x-for="(region, index) in pageRegions" :key="index">
+							<span class="redact-box" :style="regionStyle(region)"></span>
+						</template>
+						<span class="redact-box" x-show="draft" :style="draft ? regionStyle(draft) : ''"></span>
+					</div>
+					<p class="field-hint" x-show="preview && !previewLoading">
+						Drag on the preview to mark an area. Each page keeps its own marks. Applying redactions flattens marked pages into images.
+					</p>
+				</div>
+
+				<div class="button-row" style="margin-top: 14px">
+					<button type="button" class="btn btn-secondary btn-tight" @click="clearPage()" :disabled="pageRegions.length === 0 || processing">Clear this page</button>
+					<button type="button" class="btn btn-ghost btn-tight" @click="clearAll()" :disabled="regions.length === 0 || processing">Clear all marks</button>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="redact()"
+							:disabled="!canRedact"
+						>
+							<span x-text="processing ? 'Redacting' : 'Apply redactions'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+						<span class="field-hint" x-show="!loading && regions.length === 0">Drag over the page preview to add a mark.</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="redact-result-title">
+				<div>
+					<h2 id="redact-result-title" class="result-title">Redacted PDF is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+					<p class="field-hint">Check the output before sharing. Redacted pages are images, so their text is not selectable. Unmarked pages keep their original text.</p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download redacted PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerRedactPdfTool } from "../scripts/pdf/tools/redact";
+		registerRedactPdfTool();
+	</script>
+</Layout>

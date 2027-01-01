@@ -1519,6 +1519,19 @@
 		pointer-events: none;
 	}
 
+	.redact-stage {
+		cursor: crosshair;
+		touch-action: none;
+		user-select: none;
+	}
+
+	.redact-box {
+		position: absolute;
+		background: rgba(29, 27, 22, 0.86);
+		border: 1px solid var(--ink);
+		pointer-events: none;
+	}
+
 	.signature-pad {
 		display: block;
 		width: 100%;

@@ -41,7 +41,7 @@ export const pdfGroups: PdfGroup[] = [
 	{
 		id: "secure",
 		label: "Secure",
-		blurb: "Encrypt a PDF or remove a password you already know.",
+		blurb: "Encrypt, unlock, or black out sensitive areas in a PDF.",
 	},
 ];
 
@@ -176,6 +176,13 @@ export const categories: ToolCategory[] = [
 				name: "Unlock PDF",
 				desc: "Remove a PDF password when you know it.",
 				tags: "unlock buka kunci password sandi decrypt",
+				group: "secure",
+			},
+			{
+				href: "/redact-pdf",
+				name: "Redact PDF",
+				desc: "Black out private areas and flatten the marked pages.",
+				tags: "redact sensor hitamkan hapus data sensitif privasi",
 				group: "secure",
 			},
 		],
