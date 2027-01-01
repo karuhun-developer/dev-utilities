@@ -20,6 +20,15 @@ const {
 const pathname = Astro.url.pathname;
 const year = new Date().getFullYear();
 const isPdfHub = pathname.replace(/\/+$/, "") === "/pdf";
+const categoryIcons = {
+	pdf: "file",
+	images: "image",
+	media: "film",
+	text: "type",
+	data: "braces",
+	security: "key",
+	qr: "qr",
+} as const;
 ---
 
 <!doctype html>
@@ -27,6 +36,20 @@ const isPdfHub = pathname.replace(/\/+$/, "") === "/pdf";
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<script is:inline>
+			(function () {
+				try {
+					var stored = localStorage.getItem("karuhun-theme");
+					var dark = stored
+						? stored === "dark"
+						: window.matchMedia("(prefers-color-scheme: dark)").matches;
+					document.documentElement.dataset.theme = dark ? "dark" : "light";
+				} catch (error) {
+					document.documentElement.dataset.theme = "light";
+				}
+			})();
+		</script>
 		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
 		<link rel="sitemap" href="/sitemap-index.xml" />
@@ -75,13 +98,24 @@ const isPdfHub = pathname.replace(/\/+$/, "") === "/pdf";
 				</a>
 
 				<div class="header-actions">
+					<button
+						type="button"
+						class="theme-toggle"
+						id="theme-toggle"
+						aria-label="Switch to dark theme"
+						title="Switch to dark theme"
+					>
+						<Icon name="moon" class="theme-icon-moon" />
+						<Icon name="sun" class="theme-icon-sun" />
+					</button>
 					<a
 						href="https://github.com/karuhun-developer/dev-utilities"
 						target="_blank"
 						rel="noopener noreferrer"
 						class="header-link"
+						aria-label="Karuhun DevUtils on GitHub"
 					>
-						<Icon name="external" class="w-4 h-4" />
+						<Icon name="github" class="w-4 h-4" />
 						<span class="header-link-text">GitHub</span>
 					</a>
 					<a
@@ -89,8 +123,10 @@ const isPdfHub = pathname.replace(/\/+$/, "") === "/pdf";
 						target="_blank"
 						rel="noopener noreferrer"
 						class="header-link"
+						aria-label="karuhundeveloper.com"
 					>
 						<span class="header-link-text">karuhundeveloper.com</span>
+						<Icon name="external" class="w-4 h-4" />
 					</a>
 				</div>
 			</div>
@@ -137,8 +173,10 @@ const isPdfHub = pathname.replace(/\/+$/, "") === "/pdf";
 						{categories.map((category) => (
 							<details class="nav-group" data-nav-group open>
 								<summary>
-									<span class="code-tile">{category.code}</span>
-									<span>{category.label}</span>
+									<span class="nav-group-icon">
+										<Icon name={categoryIcons[category.id]} class="w-4 h-4" />
+									</span>
+									<span class="nav-group-label">{category.label}</span>
 									<span class="nav-count">{category.tools.length}</span>
 								</summary>
 								<div class="nav-links">
@@ -180,8 +218,8 @@ const isPdfHub = pathname.replace(/\/+$/, "") === "/pdf";
 		</div>
 
 		<script>
-			import { initShellSearch } from "../scripts/shell";
-			initShellSearch();
+			import { initShell } from "../scripts/shell";
+			initShell();
 		</script>
 	</body>
 </html>
