@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Icon from "../components/Icon.astro";
 import { pdfCategory, pdfGroups, toolsByPdfGroup } from "../lib/tools";
+import { groupTint, toolVisual } from "../lib/toolVisuals";
 
 const groupIcons = {
 	organize: "file",
@@ -19,6 +20,9 @@ const groupIcons = {
 	<div class="hub">
 		<header class="tool-head">
 			<p class="tool-kicker">
+				<span class="tool-icon tool-icon--sm tint-indigo">
+					<Icon name="file" />
+				</span>
 				<span class="code-tile">PDF</span>
 				<span>{pdfCategory.tools.length} tools</span>
 			</p>
@@ -32,7 +36,7 @@ const groupIcons = {
 			{pdfGroups.map((group, index) => (
 				<section class="hub-group" aria-labelledby={`hub-${group.id}`}>
 					<div class="hub-group-head">
-						<span class="hub-group-icon">
+						<span class={`tool-icon tool-icon--lg tint-${groupTint(group.id)}`}>
 							<Icon name={groupIcons[group.id]} />
 						</span>
 						<div class="hub-group-title-wrap">
@@ -45,13 +49,18 @@ const groupIcons = {
 						</div>
 					</div>
 					<div class="hub-group-links">
-						{toolsByPdfGroup(group.id).map((tool, toolIndex) => (
-							<a href={tool.href} class="tool-row">
-								<span class="tool-row-index">{String(toolIndex + 1).padStart(2, "0")}</span>
-								<span class="tool-row-name">{tool.name}</span>
-								<span class="tool-row-desc">{tool.desc}</span>
-							</a>
-						))}
+						{toolsByPdfGroup(group.id).map((tool) => {
+							const visual = toolVisual(tool.href);
+							return (
+								<a href={tool.href} class="tool-row">
+									<span class={`tool-icon tint-${visual.tint}`}>
+										<Icon name={visual.icon} />
+									</span>
+									<span class="tool-row-name">{tool.name}</span>
+									<span class="tool-row-desc">{tool.desc}</span>
+								</a>
+							);
+						})}
 					</div>
 				</section>
 			))}

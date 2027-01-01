@@ -1,4 +1,7 @@
 ---
+import Icon from "./Icon.astro";
+import { toolVisual } from "../lib/toolVisuals";
+
 interface Props {
 	code: string;
 	group: string;
@@ -7,10 +10,15 @@ interface Props {
 }
 
 const { code, group, title, lede } = Astro.props;
+const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const visual = toolVisual(pathname);
 ---
 
 <header class="tool-head">
 	<p class="tool-kicker">
+		<span class={`tool-icon tool-icon--sm tint-${visual.tint}`}>
+			<Icon name={visual.icon} />
+		</span>
 		<span class="code-tile">{code}</span>
 		<span>{group}</span>
 	</p>

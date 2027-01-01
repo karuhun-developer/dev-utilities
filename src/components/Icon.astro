@@ -1,39 +1,8 @@
 ---
+import type { ToolIconName } from "../lib/toolVisuals";
+
 interface Props {
-	name:
-		| "search"
-		| "upload"
-		| "download"
-		| "menu"
-		| "close"
-		| "arrow-left"
-		| "arrow-right"
-		| "arrow-up"
-		| "arrow-down"
-		| "rotate-left"
-		| "rotate-right"
-		| "trash"
-		| "copy"
-		| "check"
-		| "warning"
-		| "external"
-		| "chevron-down"
-		| "plus"
-		| "file"
-		| "image"
-		| "lock"
-		| "shield"
-		| "github"
-		| "sun"
-		| "moon"
-		| "film"
-		| "type"
-		| "braces"
-		| "key"
-		| "qr"
-		| "camera"
-		| "scissors"
-		| "droplet";
+	name: ToolIconName;
 	class?: string;
 }
 
@@ -85,4 +54,36 @@ const isFilled = name === "github";
 	{name === "camera" && (<><path d="M4 8h3l1.5-2h7L17 8h3v11H4V8Z" /><circle cx="12" cy="13" r="3" /></>)}
 	{name === "scissors" && (<><circle cx="6" cy="6" r="2.5" /><circle cx="6" cy="18" r="2.5" /><path d="m8 8 11 9" /><path d="m8 16 11-9" /></>)}
 	{name === "droplet" && (<><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" /><path d="M9 14a3 3 0 0 0 3 3" /></>)}
+	{name === "merge" && (<><rect x="4" y="4" width="10" height="13" rx="2" /><rect x="10" y="7" width="10" height="13" rx="2" /></>)}
+	{name === "split" && (<><rect x="4" y="5" width="6" height="14" rx="1.5" /><rect x="14" y="5" width="6" height="14" rx="1.5" /><path d="M11 12h2" /></>)}
+	{name === "compress" && (<><path d="M12 2v6" /><path d="m8 4 4 4 4-4" /><path d="M12 22v-6" /><path d="m8 20 4-4 4 4" /><path d="M5 12h14" /></>)}
+	{name === "grid" && (<><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></>)}
+	{name === "crop" && (<><path d="M6 2v16a2 2 0 0 0 2 2h14" /><path d="M2 6h16a2 2 0 0 1 2 2v14" /></>)}
+	{name === "resize" && (<><path d="M15 3h6v6" /><path d="m21 3-7 7" /><path d="M9 21H3v-6" /><path d="m3 21 7-7" /></>)}
+	{name === "book" && (<><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z" /><path d="M4 19a2 2 0 0 1 2-2h13" /><path d="M8 7h7" /></>)}
+	{name === "wrench" && (<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.9-2.9 2.4-2.6Z" />)}
+	{name === "list" && (<><path d="M8 6h13" /><path d="M8 12h13" /><path d="M8 18h13" /><path d="M3 6h.01" /><path d="M3 12h.01" /><path d="M3 18h.01" /></>)}
+	{name === "presentation" && (<><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M12 16v4" /><path d="M8 20h8" /><path d="m8 12 3-3 2 2 3-4" /></>)}
+	{name === "scan" && (<><path d="M4 8V5a1 1 0 0 1 1-1h3" /><path d="M16 4h3a1 1 0 0 1 1 1v3" /><path d="M20 16v3a1 1 0 0 1-1 1h-3" /><path d="M8 20H5a1 1 0 0 1-1-1v-3" /><path d="M7 12h10" /><path d="M9 9h6" /><path d="M9 15h6" /></>)}
+	{name === "code" && (<><path d="m8 7-5 5 5 5" /><path d="m16 7 5 5-5 5" /><path d="m14 4-4 16" /></>)}
+	{name === "compare" && (<><path d="M12 4v16" /><path d="M5 8h4" /><path d="M5 12h4" /><path d="M15 8h4" /><path d="M15 12h4" /><path d="M15 16h4" /></>)}
+	{name === "form" && (<><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8" /><path d="M8 12h8" /><path d="M8 16h4" /></>)}
+	{name === "pen" && (<><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" /><path d="m14 6 3 3" /></>)}
+	{name === "unlock" && (<><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 7.5-2" /></>)}
+	{name === "redact" && (<><path d="M4 7h16" /><path d="M4 17h16" /><path d="M5 10.5h14v3H5z" fill="currentColor" /></>)}
+	{name === "eraser" && (<><path d="m14 4 6 6-10 10H5l-3-3L14 4Z" /><path d="m10 8 6 6" /></>)}
+	{name === "swap" && (<><path d="M4 8h15" /><path d="m16 5 3 3-3 3" /><path d="M20 16H5" /><path d="m8 13-3 3 3 3" /></>)}
+	{name === "expand" && (<><path d="M8 3H3v5" /><path d="m3 3 6 6" /><path d="M16 21h5v-5" /><path d="m21 21-6-6" /><path d="M3 16v5h5" /><path d="m8 16-5 5" /><path d="M21 8V3h-5" /><path d="m16 8 5-5" /></>)}
+	{name === "contrast" && (<><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16V4Z" fill="currentColor" /></>)}
+	{name === "vector" && (<><rect x="3" y="3" width="5" height="5" rx="1" /><rect x="16" y="3" width="5" height="5" rx="1" /><rect x="9.5" y="16" width="5" height="5" rx="1" /><path d="M8 5.5h8" /><path d="M5.5 8v5a3 3 0 0 0 3 3" /><path d="M18.5 8v5a3 3 0 0 1-3 3" /></>)}
+	{name === "frames" && (<><rect x="3" y="5" width="14" height="14" rx="2" /><path d="M7 5v14" /><path d="M13 5v14" /><path d="M3 12h14" /></>)}
+	{name === "audio" && (<><path d="M4 10v4" /><path d="M8 6v12" /><path d="M12 3v18" /><path d="M16 7v10" /><path d="M20 10v4" /></>)}
+	{name === "template" && (<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 9h4" /><path d="M7 13h10" /><path d="M7 17h7" /></>)}
+	{name === "table" && (<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18" /><path d="M3 15h18" /><path d="M9 10v10" /></>)}
+	{name === "clock" && (<><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></>)}
+	{name === "link" && (<><path d="M10 13a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.3 1.3" /><path d="M14 11a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.3-1.3" /></>)}
+	{name === "hash" && (<><path d="M5 9h14" /><path d="M5 15h14" /><path d="M10 4 8 20" /><path d="m16 4-2 16" /></>)}
+	{name === "shuffle" && (<><path d="M4 7h3a4 4 0 0 1 3.3 1.8l3.4 5.4A4 4 0 0 0 17 16h3" /><path d="m17 13 3 3-3 3" /><path d="M4 17h3a4 4 0 0 0 3.3-1.8l.7-1.2" /><path d="m14 8.8.8-1.2A4 4 0 0 1 17 6h3" /><path d="m17 3 3 3-3 3" /></>)}
+	{name === "id" && (<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="M6 16a3.5 3.5 0 0 1 6 0" /><path d="M15 10h4" /><path d="M15 14h3" /></>)}
+	{name === "barcode" && (<><path d="M4 5v14" /><path d="M6.5 5v14" /><path d="M9.5 5v14" /><path d="M12 5v14" /><path d="M15 5v14" /><path d="M17.5 5v14" /><path d="M20 5v14" /></>)}
 </svg>

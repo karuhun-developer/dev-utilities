@@ -9,6 +9,7 @@ import {
 	toolsByPdfGroup,
 	totalTools,
 } from "../lib/tools";
+import { categoryTint, toolVisual } from "../lib/toolVisuals";
 
 const categoryIcons = {
 	pdf: "file",
@@ -81,7 +82,9 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 					<nav class="canvas-cats" aria-label="Categories">
 						{categories.map((category) => (
 							<a class="canvas-cat" href={`#${category.id}`}>
-								<Icon name={categoryIcons[category.id]} />
+								<span class={`tool-icon tool-icon--xs tint-${categoryTint(category.id)}`}>
+									<Icon name={categoryIcons[category.id]} />
+								</span>
 								<span>{category.label}</span>
 								<span class="canvas-cat-count">{category.tools.length}</span>
 							</a>
@@ -99,9 +102,17 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 					{pdfCategory.tools.length} PDF tools for pages, forms, OCR, conversion, signatures, and passwords. Nothing is uploaded.
 				</p>
 				<div class="hero-pdf-links">
-					{quickPdfTools.map((tool) => (
-						<a href={tool.href}>{tool.name}</a>
-					))}
+					{quickPdfTools.map((tool) => {
+						const visual = toolVisual(tool.href);
+						return (
+							<a href={tool.href}>
+								<span class={`tool-icon tool-icon--xs tint-${visual.tint}`}>
+									<Icon name={visual.icon} />
+								</span>
+								{tool.name}
+							</a>
+						);
+					})}
 				</div>
 				<a class="hero-pdf-all link" href="/pdf">All {pdfCategory.tools.length} PDF tools</a>
 			</div>
@@ -116,18 +127,23 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 				No tool matches that search. Try a format such as PDF, JPG, or JSON, or an action such as merge, compress, or convert.
 			</p>
 			<div>
-				{allResults.map(({ category, tool, search }) => (
-					<a
-						href={tool.href}
-						class="result-link"
-						data-home-result
-						data-search={search}
-					>
-						<span class="code-tile">{category.code}</span>
-						<span class="result-link-name">{tool.name}</span>
-						<span class="result-link-desc">{tool.desc}</span>
-					</a>
-				))}
+				{allResults.map(({ category, tool, search }) => {
+					const visual = toolVisual(tool.href);
+					return (
+						<a
+							href={tool.href}
+							class="result-link"
+							data-home-result
+							data-search={search}
+						>
+							<span class={`tool-icon tint-${visual.tint}`}>
+								<Icon name={visual.icon} />
+							</span>
+							<span class="result-link-name">{tool.name}</span>
+							<span class="result-link-desc">{tool.desc}</span>
+						</a>
+					);
+				})}
 			</div>
 		</section>
 
@@ -152,13 +168,18 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 								{group.label}
 							</h3>
 							<div>
-								{toolsByPdfGroup(group.id).map((tool, toolIndex) => (
-									<a href={tool.href} class="band-tool">
-										<span class="band-tool-index">{String(toolIndex + 1).padStart(2, "0")}</span>
-										<span class="band-tool-name">{tool.name}</span>
-										<span class="band-tool-desc">{tool.desc}</span>
-									</a>
-								))}
+								{toolsByPdfGroup(group.id).map((tool) => {
+									const visual = toolVisual(tool.href);
+									return (
+										<a href={tool.href} class="band-tool">
+											<span class={`tool-icon tool-icon--sm tint-${visual.tint}`}>
+												<Icon name={visual.icon} />
+											</span>
+											<span class="band-tool-name">{tool.name}</span>
+											<span class="band-tool-desc">{tool.desc}</span>
+										</a>
+									);
+								})}
 							</div>
 						</div>
 					))}
@@ -173,7 +194,7 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 						aria-labelledby={`${category.id}-title`}
 					>
 						<div class="bento-category-head">
-							<span class="bento-category-icon">
+							<span class={`tool-icon tool-icon--lg tint-${categoryTint(category.id)}`}>
 								<Icon name={categoryIcons[category.id]} />
 							</span>
 							<div class="bento-category-title">
@@ -187,13 +208,18 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 						</div>
 
 						<div class="bento-category-links">
-							{category.tools.map((tool, index) => (
-								<a href={tool.href} class="tool-row">
-									<span class="tool-row-index">{String(index + 1).padStart(2, "0")}</span>
-									<span class="tool-row-name">{tool.name}</span>
-									<span class="tool-row-desc">{tool.desc}</span>
-								</a>
-							))}
+							{category.tools.map((tool) => {
+								const visual = toolVisual(tool.href);
+								return (
+									<a href={tool.href} class="tool-row">
+										<span class={`tool-icon tint-${visual.tint}`}>
+											<Icon name={visual.icon} />
+										</span>
+										<span class="tool-row-name">{tool.name}</span>
+										<span class="tool-row-desc">{tool.desc}</span>
+									</a>
+								);
+							})}
 						</div>
 					</section>
 				))}
