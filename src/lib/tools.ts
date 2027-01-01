@@ -26,7 +26,7 @@ export const pdfGroups: PdfGroup[] = [
 	{
 		id: "organize",
 		label: "Organize pages",
-		blurb: "Merge, split, reorder, rotate, crop, resize, and number pages.",
+		blurb: "Merge, split, reorder, rotate, crop, resize, impose, and number pages.",
 	},
 	{
 		id: "convert",
@@ -99,6 +99,13 @@ export const categories: ToolCategory[] = [
 				name: "Resize PDF",
 				desc: "Fit pages to A4 or Letter and add margins without flattening text.",
 				tags: "resize ubah ukuran a4 letter scale skala margin halaman",
+				group: "organize",
+			},
+			{
+				href: "/booklet-pdf",
+				name: "Booklet PDF",
+				desc: "Arrange pages as a folded saddle-stitch booklet in print order.",
+				tags: "booklet buat buku saddle stitch impose lipat cetak print",
 				group: "organize",
 			},
 			{

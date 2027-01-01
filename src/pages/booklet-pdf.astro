@@ -1,0 +1,111 @@
+﻿---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="Booklet PDF"
+	description="Arrange PDF pages as a folded booklet with two pages per sheet in print order. Free and local in your browser."
+	keywords="booklet pdf, buat booklet, saddle stitch, impose pdf, print booklet, free pdf tools"
+>
+	<div class="tool-page" x-data="bookletPdfTool">
+		<ToolHeader
+			code="PDF"
+			group="Organize pages"
+			title="Booklet PDF"
+			lede="Reorder pages into a saddle-stitch booklet. Print double-sided with short-edge binding, fold the stack in half, and staple the spine."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Nothing is uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="booklet-file-title">
+				<div class="panel-head">
+					<h2 id="booklet-file-title" class="panel-title">Source file</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span> Â· </span>
+							<span x-text="loading ? 'Reading pages' : pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading"></span>
+				</div>
+
+				<div class="field-stack" style="margin-top: 20px">
+					<div class="field" style="max-width: 280px">
+						<label class="field-label" for="booklet-size">Paper size</label>
+						<select id="booklet-size" class="select" x-model="pageSize" @change="clearResult()">
+							<option value="a4">A4 landscape</option>
+							<option value="letter">Letter landscape</option>
+						</select>
+					</div>
+					<p class="field-hint">
+						Pages are placed two per landscape sheet and scaled to fit. Blank pages are added to reach a multiple of four pages.
+					</p>
+					<p class="field-hint" x-show="pageCount > 1" x-text="sheetCount + ' sheets, ' + (sheetCount * 2) + ' printed sides, print double-sided with short-edge binding.'"></p>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="make()"
+							:disabled="!canMake"
+						>
+							<span x-text="processing ? 'Building booklet' : 'Create booklet'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+						<span class="field-hint" x-show="!loading && pageCount === 1">Add a PDF with at least two pages.</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="booklet-result-title">
+				<div>
+					<h2 id="booklet-result-title" class="result-title">Booklet is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download booklet PDF
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Start over</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerBookletPdfTool } from "../scripts/pdf/tools/booklet";
+		registerBookletPdfTool();
+	</script>
+</Layout>
