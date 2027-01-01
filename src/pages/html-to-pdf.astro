@@ -27,7 +27,14 @@ import Icon from "../components/Icon.astro";
 							<button type="button" class="btn btn-ghost btn-tight" @click="openHtmlFile()" :disabled="processing">Load .html</button>
 						</div>
 					</div>
-					<input id="html-file-input" type="file" accept=".html,.htm,text/html" class="sr-only" @change="onHtmlFile($event)" />
+					<input
+						id="html-file-input"
+						type="file"
+						accept=".html,.htm,text/html"
+						class="sr-only"
+						aria-label="Load HTML file"
+						@change="onHtmlFile($event)"
+					/>
 					<label class="field-label" for="html-source-input">Markup to render</label>
 					<textarea
 						id="html-source-input"
