@@ -67,7 +67,7 @@ The palette is intentionally achromatic: paper, surface, ink, lines, states, and
 
 ### Icon tiles
 
-Every tool row, category tile, PDF hub group, and tool page header carries a 24 to 38px icon tile. Tint slots from `src/lib/toolVisuals.ts` remain as structural classes, but all seven resolve to the same neutral values: glyph `#3F3F46` on `#F4F4F5` in light mode, glyph `#E4E4E7` on `#27272A` in dark mode, and `#FAFAFA` on the inverted PDF band. Icons are line glyphs drawn for the specific action (merge, split, compress, crop, sign, redact, OCR, barcode), not generic sparkles or stars.
+Every tool row, category tile, PDF hub group, and tool page header carries a 24 to 38px icon tile. Tint slots from `src/lib/toolVisuals.ts` remain as structural classes, but all seven resolve to the same neutral values: glyph `#3F3F46` on `#F4F4F5` in light mode and glyph `#E4E4E7` on `#27272A` in dark mode. Icons are line glyphs drawn for the specific action (merge, split, compress, crop, sign, redact, OCR, barcode), not generic sparkles or stars.
 
 ## Typography
 
@@ -80,7 +80,7 @@ Every tool row, category tile, PDF hub group, and tool page header carries a 24 
 - Desktop: compact top header (56px), left directory rail (288px), main worksheet with a 1120px measure.
 - Tablet and mobile: the directory becomes an off-canvas drawer opened by a labeled Menu button. Escape closes it, and focus returns to the trigger.
 - Sidebar: the directory is long, so its scroll position persists in sessionStorage across page navigations. Every category summary carries its category icon.
-- Home: bento hero with three unequal tiles: a 7-column entry tile for the headline, search, and jump links; a 5-column dotted canvas tile with the category index; a 5-column PDF quick-links tile. Below it, a full-width inverted PDF workbench tile with all 24 PDF tools, then a bento directory where category tiles span two columns or one according to how many tools they hold.
+- Home: bento hero with three unequal tiles: a 7-column entry tile for the headline, search, and jump links; a 5-column dotted canvas tile with the category index; a 5-column PDF quick-links tile. Below it, a full-width white PDF workbench tile with all 24 PDF tools, then a bento directory where category tiles span two columns or one according to how many tools they hold.
 - PDF hub: bento groups with wide tiles for Organize and Convert and narrower tiles for Edit and Secure.
 - Tool pages: one worksheet column. The first control is the file or text input, followed by settings, one primary action, then the result. The primary action is the only filled accent button on the page.
 - Legacy tool pages keep their form structure but inherit the palette tokens, panel borders, input styling, and focus rings.
@@ -99,7 +99,7 @@ Both light and dark themes ship with a working toggle in the header. The initial
 - Icon tile on every tool entry: the user asked for icons on PDF hub rows and the tool grid. Each tool has its own relevant glyph in a neutral tile, so directories stay scannable without adding hue.
 - Bento home mosaic: user explicitly requested a bento direction inspired by a dotted-canvas hero; the content has genuinely unequal parts, so tile spans follow tool counts and importance.
 - Dotted canvas only in the home entry tile: gives the home hero its requested reference motif without turning the whole site into a patterned template.
-- Inverted PDF workbench tile: makes the 24-tool PDF suite the single focal point on home and on the hub.
+- Light PDF workbench tile: full width and 24 tools make the PDF suite the focal point without a large black slab; the user reported the site felt visually heavy after the monochrome switch, so dark fills are reserved for buttons and the active navigation state.
 - Category icons plus index codes: icons were restored because the user missed the old sidebar and header icons; they use small, relevant line glyphs, and codes keep monochrome scanning stable.
 - No emoji in UI copy: removes decoration that competes with file names and status text.
 - Flat tiles with 1px rules: state belongs to text and controls, not floating shadows.
