@@ -35,8 +35,8 @@ export const pdfGroups: PdfGroup[] = [
 	},
 	{
 		id: "edit",
-		label: "Edit and sign",
-		blurb: "Fill in forms, add a watermark, or place a signature on a page.",
+		label: "Edit and review",
+		blurb: "Compare versions, fill in forms, add a watermark, or place a signature on a page.",
 	},
 	{
 		id: "secure",
