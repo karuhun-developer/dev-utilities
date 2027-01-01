@@ -1,0 +1,116 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolHeader from "../components/ToolHeader.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout
+	title="PDF to PowerPoint"
+	description="Turn each PDF page into a PowerPoint slide image. Keep the layout, download a PPTX file, local and free with no upload."
+	keywords="pdf to powerpoint, pdf ke ppt, pdf to pptx, convert pdf to slides, free pdf tools"
+>
+	<div class="tool-page" x-data="pdfToPowerPointTool">
+		<ToolHeader
+			code="PDF"
+			group="Convert"
+			title="PDF to PowerPoint"
+			lede="Turn each PDF page into a slide in a PowerPoint presentation. The page keeps its original look as a slide image, ready to present or edit around."
+		/>
+
+		<div class="workspace">
+			<label
+				class="dropzone"
+				:class="isDragging && 'is-dragging'"
+				@dragover.prevent="isDragging = true"
+				@dragleave.prevent="isDragging = false"
+				@drop.prevent="onDrop($event)"
+			>
+				<span class="dropzone-mark"><Icon name="upload" class="w-5 h-5" /></span>
+				<span class="dropzone-title">Drop a PDF here or <span>browse</span></span>
+				<span class="dropzone-hint">One PDF file. Nothing is uploaded.</span>
+				<input type="file" accept=".pdf,application/pdf" class="sr-only" @change="onFileChange($event)" />
+			</label>
+
+			<section class="panel" x-show="file" x-cloak aria-labelledby="ppt-file-title">
+				<div class="panel-head">
+					<h2 id="ppt-file-title" class="panel-title">Presentation settings</h2>
+					<button type="button" class="btn btn-ghost btn-tight" @click="removeFile()" :disabled="processing">Remove</button>
+				</div>
+				<div class="file-row" style="border-bottom: 0; padding-top: 0">
+					<div class="file-meta">
+						<span class="file-name" x-text="file?.name"></span>
+						<span class="file-sub">
+							<span x-text="formatSize(file?.size ?? 0)"></span>
+							<span x-show="!loading">&middot;</span>
+							<span x-show="!loading" x-text="pageCount + (pageCount === 1 ? ' page' : ' pages')"></span>
+							<span x-show="loading">Reading pages</span>
+						</span>
+					</div>
+					<span class="spinner" x-show="loading"></span>
+				</div>
+
+				<div class="field-stack" style="margin-top: 18px">
+					<div class="field" style="max-width: 320px">
+						<label class="field-label" for="ppt-dpi">Slide image quality</label>
+						<select id="ppt-dpi" class="select" x-model.number="dpi" :disabled="processing" @change="clearResult()">
+							<option value="120">Standard (120 DPI)</option>
+							<option value="150">Sharp (150 DPI)</option>
+							<option value="200">High (200 DPI)</option>
+						</select>
+					</div>
+					<p class="field-hint">
+						The slide size matches page 1. Each page becomes one slide image, so larger files and higher quality settings make bigger PPTX files. Text is part of the image and cannot be edited as text.
+					</p>
+				</div>
+
+				<div class="status-box">
+					<div class="button-row">
+						<button
+							type="button"
+							class="btn"
+							:class="result ? 'btn-secondary' : 'btn-primary'"
+							@click="convert()"
+							:disabled="!canConvert"
+						>
+							<span x-text="processing ? 'Building slides' : 'Convert to PowerPoint'"></span>
+						</button>
+						<span class="status-line" x-show="processing" role="status">
+							<span class="spinner"></span>
+							<span x-text="status"></span>
+						</span>
+					</div>
+					<div x-show="processing" x-cloak style="margin-top: 12px">
+						<div class="progress-track" role="progressbar" aria-label="Slide conversion progress" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress">
+							<div class="progress-fill" :style="`width: ${progress}%`"></div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<div class="notice notice--error" x-show="error" role="alert" x-text="error" x-cloak></div>
+
+			<section class="panel result-box" x-show="result" x-cloak aria-labelledby="ppt-result-title">
+				<div>
+					<h2 id="ppt-result-title" class="result-title">PowerPoint file is ready</h2>
+					<p class="result-summary" x-text="resultSummary"></p>
+				</div>
+				<div class="result-file">
+					<span class="file-name" x-text="result?.name"></span>
+					<span class="file-sub" x-text="result ? formatSize(result.size) : ''"></span>
+				</div>
+				<div class="button-row">
+					<a class="btn btn-primary" :href="result?.url" :download="result?.name">
+						<Icon name="download" class="w-4 h-4" />
+						Download PowerPoint file
+					</a>
+					<button type="button" class="btn btn-secondary" @click="removeFile()">Convert another PDF</button>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script>
+		import { registerPdfToPowerPointTool } from "../scripts/pdf/tools/pdf-to-powerpoint";
+		registerPdfToPowerPointTool();
+	</script>
+</Layout>

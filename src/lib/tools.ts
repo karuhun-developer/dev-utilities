@@ -31,7 +31,7 @@ export const pdfGroups: PdfGroup[] = [
 	{
 		id: "convert",
 		label: "Convert",
-		blurb: "Make scans searchable and move between PDF, images, and text.",
+		blurb: "Make scans searchable and move between PDF, PowerPoint, images, and text.",
 	},
 	{
 		id: "edit",
@@ -141,6 +141,13 @@ export const categories: ToolCategory[] = [
 				name: "PDF to Text",
 				desc: "Pull selectable text out of a PDF, page by page.",
 				tags: "pdf to text ekstrak teks txt",
+				group: "convert",
+			},
+			{
+				href: "/pdf-to-powerpoint",
+				name: "PDF to PowerPoint",
+				desc: "Turn each PDF page into a PowerPoint slide image.",
+				tags: "pdf to powerpoint pdf ke ppt pptx slide presentasi",
 				group: "convert",
 			},
 			{
