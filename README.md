@@ -6,38 +6,96 @@ A collection of fast, free, and privacy-focused developer utilities — everythi
 
 ---
 
-## 🛠️ Available Tools
+## 🛠️ Available Tools (52)
+
+All tools are free, ad-free, and run in your browser. No login, watermark, or daily limit is added.
+
+### PDF (24)
 
 | Tool | Description |
 |------|-------------|
-| **Random String** | Generate secure random strings with custom length & character sets |
-| **UUID Generator** | Generate RFC-compliant UUIDs v4 instantly |
-| **Hash Generator & Validator** | MD5, SHA-1, SHA-256, SHA-512 hashing and comparison |
-| **Bcrypt Generator** | Generate & validate Bcrypt hashes with configurable salt rounds |
-| **JSON Formatter** | Beautify, minify, and validate JSON with syntax highlighting |
-| **JSON ⇄ CSV** | Convert JSON arrays to CSV and back |
-| **Timestamp Converter** | Convert Unix timestamps to UTC & local time, auto-detect timezone |
-| **URL Encode / Decode** | Encode and decode URL strings |
-| **Image Base64** | Convert images to Base64 and decode Base64 back to images |
-| **Image to SVG Vector** | Convert raster images (PNG, JPG) to SVG vectors with client-side tracing |
-| **Merge Images** | Stitch multiple photos together horizontally or vertically |
-| **Add Watermark** | Add text or image watermarks to your photos with customizable positions |
-| **Placeholder Generator** | Generate custom placeholder mock images. Export to PNG, SVG, WEBP, or Base64 |
-| **Trim Image Padding** | Remove transparent or solid-color padding/whitespace from images with adjustable tolerance |
-| **Crop Image** | Crop images by dragging a selection box, with aspect ratio presets and live preview |
-| **Image Converter** | Convert images between JPG, PNG, WEBP, and more |
-| **Video to Frames** | Extract frames, snapshots, and image sequences from video files. Export to WEBP, PNG, JPG, or download as ZIP |
+| **Merge PDF** | Combine PDF files in the order you choose |
+| **Split PDF** | Extract pages, split by ranges, or cut every N pages |
+| **Compress PDF** | Rebuild pages as smaller images when the result is lighter |
+| **Organize PDF** | Reorder, duplicate, and delete pages from thumbnails |
+| **Rotate PDF** | Turn single pages or every page left or right |
+| **Crop PDF** | Trim page margins by millimetres and preview the crop |
+| **Resize PDF** | Fit pages to A4 or Letter and add margins without flattening text |
+| **Booklet PDF** | Arrange pages as a folded saddle-stitch booklet in print order |
+| **Repair PDF** | Recover pages from a damaged PDF and save a clean copy |
+| **Page Numbers** | Stamp page numbers in a corner with your format |
+| **Images to PDF** | Turn JPG, PNG, WebP, GIF, or BMP files into one PDF |
+| **PDF to Images** | Render pages as PNG, JPG, or WebP and download a ZIP |
+| **PDF to Text** | Pull selectable text out of a PDF, page by page |
+| **PDF to PowerPoint** | Turn each PDF page into a PowerPoint slide image |
+| **OCR PDF** | Add a hidden searchable text layer to scanned PDF pages, with local English and Indonesian models |
+| **HTML to PDF** | Render HTML markup or an `.html` file into A4 or Letter pages with a live preview |
+| **Text to PDF** | Lay out plain text on A4 or Letter pages |
+| **Compare PDF** | Compare two PDFs by page count and selectable text, then download a report |
+| **Fill PDF Form** | Fill text, checkbox, dropdown, and radio fields in a PDF form |
+| **Watermark PDF** | Place a text watermark on every page with your chosen opacity |
+| **Sign PDF** | Type, draw, or upload a signature and place it on a page |
+| **Protect PDF** | Encrypt a PDF with a password you set |
+| **Unlock PDF** | Remove a PDF password when you know it |
+| **Redact PDF** | Black out private areas and flatten the marked pages |
+
+### Images (12)
+
+| Tool | Description |
+|------|-------------|
+| **Remove Background** | AI-powered image background removal with WebGPU acceleration and CPU (WASM) fallback |
+| **Image Converter** | Convert between JPG, PNG, WebP, BMP, ICO, GIF, and more |
 | **Resize Image** | Resize images to specific pixel dimensions with aspect ratio lock |
 | **Scale Image** | Scale images up or down by percentage with live size preview |
-| **Grayscale Image** | Apply a black & white grayscale filter using the Luminance algorithm |
-| **Remove Background** | AI-powered image background removal with WebGPU acceleration & CPU (WASM) fallback |
-| **Remove Video BG** | Client-side video background removal using AI (WebGPU required) or Chroma Key (Green Screen) |
-| **Text Template Editor** | Create reusable text templates with `[variable]` placeholders, saved to localStorage |
-| **QR Code Generator** | Generate QR codes from text/URL with custom size & colors |
-| **QR Code Reader** | Scan and decode QR codes from image uploads or live camera |
-| **Barcode Generator** | Generate CODE128, EAN, UPC, and other barcodes. Download as PNG/SVG |
-| **Word Counter** | Count words, characters (with/without spaces), sentences, paragraphs, lines, unique words, and estimate reading & speaking time |
+| **Grayscale Image** | Apply a black and white luminance filter |
+| **Image to Base64** | Convert images to Base64 and decode Base64 back to images |
+| **Trim Image Padding** | Remove transparent or solid-color padding from images with adjustable tolerance |
+| **Crop Image** | Crop images by dragging a selection box, with aspect ratio presets and live preview |
+| **Image to SVG** | Convert raster images (PNG, JPG) to SVG vectors with client-side tracing |
+| **Merge Images** | Stitch multiple photos together horizontally or vertically |
+| **Image Watermark** | Add text or image watermarks to your photos with customizable positions |
+| **Placeholder Generator** | Generate custom placeholder mock images and export PNG, SVG, WebP, or Base64 |
+
+### Audio & Video (3)
+
+| Tool | Description |
+|------|-------------|
+| **Remove Video Background** | Client-side video background removal using AI (WebGPU required) or Chroma Key (Green Screen) |
+| **Video to Frames** | Extract frames and snapshots from video files as WebP, PNG, or JPG, or download a ZIP |
 | **Audio to SRT** | Generate timed subtitles from one audio file with local Whisper AI, edit the text, and download SRT |
+
+### Text & Writing (2)
+
+| Tool | Description |
+|------|-------------|
+| **Word Counter** | Count words, characters (with/without spaces), sentences, paragraphs, lines, unique words, and estimate reading and speaking time |
+| **Text Template Editor** | Create reusable text templates with `[variable]` placeholders, saved to localStorage |
+
+### Data & Developer (4)
+
+| Tool | Description |
+|------|-------------|
+| **JSON Formatter** | Beautify, minify, and validate JSON with syntax highlighting |
+| **JSON to CSV** | Convert JSON arrays to CSV and back |
+| **Timestamp Converter** | Convert Unix timestamps to UTC and local time, auto-detect timezone |
+| **URL Encode / Decode** | Encode and decode URL strings and query components |
+
+### Security & Generators (4)
+
+| Tool | Description |
+|------|-------------|
+| **Hash Generator** | MD5, SHA-1, SHA-256, and SHA-512 hashing and comparison |
+| **Bcrypt Generator** | Generate and validate Bcrypt hashes with configurable salt rounds |
+| **Random String** | Generate secure random strings with custom length and character sets |
+| **UUID Generator** | Generate RFC-compliant UUIDs v4 instantly |
+
+### QR & Barcode (3)
+
+| Tool | Description |
+|------|-------------|
+| **QR Code Generator** | Generate QR codes from text or URL with custom size and colors |
+| **QR Code Reader** | Scan and decode QR codes from image uploads or live camera |
+| **Barcode Generator** | Generate CODE128, EAN, UPC, and other barcodes and download as PNG or SVG |
 
 ---
 
@@ -94,7 +152,9 @@ npm run preview
 | Time | [Day.js](https://day.js.org) |
 | Bcrypt | [bcryptjs](https://github.com/dcodeIO/bcrypt.js) |
 | QR/Barcode | [qrcode](https://github.com/soldair/node-qrcode), [jsQR](https://github.com/cozmo/jsQR), [JsBarcode](https://github.com/lindell/JsBarcode) |
-| ZIP Archive | [JSZip](https://stuk.github.io/jszip/) via CDN |
+| PDF processing | [@cantoo/pdf-lib](https://github.com/cantoo-scribe/pdf-lib), [pdfjs-dist](https://mozilla.github.io/pdf.js/) |
+| PDF export & OCR | [pptxgenjs](https://gitbrent.github.io/PptxGenJS/), [html2canvas-pro](https://github.com/yiwwwen/html2canvas-pro), [Tesseract.js](https://tesseract.projectnaptha.com/) with local `eng`/`ind` language data |
+| ZIP Archive | [JSZip](https://stuk.github.io/jszip/) |
 
 ---
 
@@ -152,7 +212,7 @@ npm run preview
 
 ## 🔒 Privacy
 
-All tools process data **entirely in the browser**. No files, text, or any user data is sent to any server. The Remove Background tool downloads AI model files (~10MB) directly from the library's CDN on first use, then caches them in your browser.
+All tools process data **entirely in the browser**. No files, text, or any user data is sent to any server. The PDF tools do not upload files; OCR serves the Tesseract runtime and language data from this site's `/ocr/` assets, and HTML to PDF only fetches external images, fonts, or stylesheets when the HTML links to them. The Remove Background tool downloads AI model files (~10MB) directly from the library's CDN on first use, then caches them in your browser.
 
 Audio to SRT also keeps the audio and transcript on your device. On first use, it downloads pinned public Whisper model files from Hugging Face and the ONNX runtime from its CDN; these requests do not contain your audio. Models and runtime are cached when the browser supports it. Reuse depends on the files remaining in the cache; a new model or processing backend can require another download. No transcription server, API key, or paid API is used.
 
