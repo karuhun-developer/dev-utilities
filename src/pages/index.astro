@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Icon from "../components/Icon.astro";
+import BlueprintDiagram from "../components/BlueprintDiagram.astro";
 import {
 	categories,
 	pdfCategory,
@@ -9,7 +10,8 @@ import {
 	toolsByPdfGroup,
 	totalTools,
 } from "../lib/tools";
-import { categoryTint, toolVisual } from "../lib/toolVisuals";
+import { toolVisual } from "../lib/toolVisuals";
+import { buildHomeJsonLd } from "../lib/seo";
 
 const categoryIcons = {
 	pdf: "file",
@@ -21,6 +23,39 @@ const categoryIcons = {
 	qr: "qr",
 } as const;
 
+const pdfDiagramMap = {
+	organize: "pdf-organize",
+	convert: "pdf-convert",
+	edit: "pdf-edit",
+	secure: "pdf-secure",
+} as const;
+
+const mediaDiagramMap: Record<string, "media-bg" | "media-frames" | "media-audio"> = {
+	"/remove-video-bg": "media-bg",
+	"/video-to-frames": "media-frames",
+	"/audio-to-srt": "media-audio",
+};
+
+const qrDiagramMap: Record<string, "qr-code" | "qr-scan" | "barcode"> = {
+	"/qr-generator": "qr-code",
+	"/qr-reader": "qr-scan",
+	"/barcode-generator": "barcode",
+};
+
+const dataTagMap: Record<string, string> = {
+	"/json-formatter": "JSON",
+	"/json-csv-converter": "JSON / CSV",
+	"/timestamp-converter": "UNIX / UTC",
+	"/url-encode-decode": "RFC 3986",
+};
+
+const securityTagMap: Record<string, string> = {
+	"/hash-generator": "MD5 · SHA-512",
+	"/bcrypt-generator": "BCRYPT",
+	"/random-string": "CSPRNG",
+	"/uuid-generator": "RFC 4122 v4",
+};
+
 const allResults = categories.flatMap((category) =>
 	category.tools.map((tool) => ({
 		category,
@@ -28,22 +63,48 @@ const allResults = categories.flatMap((category) =>
 		search: searchText(category, tool),
 	})),
 );
-const directoryCategories = categories.filter((category) => category.id !== "pdf");
+
+const imageCategory = categories.find((c) => c.id === "images")!;
+const mediaCategory = categories.find((c) => c.id === "media")!;
+const textCategory = categories.find((c) => c.id === "text")!;
+const dataCategory = categories.find((c) => c.id === "data")!;
+const securityCategory = categories.find((c) => c.id === "security")!;
+const qrCategory = categories.find((c) => c.id === "qr")!;
+
+const quickPicks = [
+	{ href: "/merge-pdf", label: "Merge PDF", icon: "merge" as const },
+	{ href: "/compress-pdf", label: "Compress PDF", icon: "compress" as const },
+	{ href: "/json-formatter", label: "JSON Formatter", icon: "braces" as const },
+	{ href: "/qr-generator", label: "QR Generator", icon: "qr" as const },
+];
+
+const launchpadItems = [
+	{ href: "/pdf", code: "PDF", title: "PDF workbench", sub: "Merge, OCR, forms, sign, redact", count: pdfCategory.tools.length, icon: "file" as const },
+	{ href: "/images", code: "IMG", title: "Images", sub: "Convert, remove bg, crop, SVG", count: imageCategory.tools.length, icon: "image" as const },
+	{ href: "/media", code: "AV", title: "Audio & Video", sub: "Video matting, frames, Whisper SRT", count: mediaCategory.tools.length, icon: "film" as const },
+	{ href: "/developer", code: "DEV", title: "Data & Developer", sub: "JSON, CSV, Unix time, URL codec", count: dataCategory.tools.length, icon: "braces" as const },
+];
+const homeJsonLd = buildHomeJsonLd(Astro.site);
 ---
 
 <Layout
 	title="Browser Tools for PDF, Images, and Code"
-	description="Merge, edit, OCR, and protect PDFs, convert images, format JSON, and generate QR codes in your browser. Free, no account, no uploads."
-	keywords="pdf tools, merge pdf, split pdf, compress pdf, ocr pdf, redact pdf, image tools, json formatter, qr generator, browser utilities"
+	description="52 free browser tools to merge, OCR, and protect PDFs, convert images, remove backgrounds, format JSON, hash secrets, and generate QR codes locally. No uploads."
+	keywords="pdf tools, merge pdf, split pdf, compress pdf, ocr pdf, redact pdf, image tools, audio video tools, developer tools, security tools, qr generator, browser utilities"
+	jsonLd={homeJsonLd}
 >
 	<div class="home" x-data="homeSearch()" x-init="init()">
-		<section class="index-hero" aria-labelledby="home-title">
-			<div class="index-hero-top">
-				<h1 id="home-title" class="home-title">Files and code, handled in this tab.</h1>
-				<div class="index-hero-meta">
+		<section class="hero-stage" aria-labelledby="home-title">
+			<div class="hero-grid-bg" aria-hidden="true"></div>
+			<div class="hero-grain" aria-hidden="true"></div>
+
+			<div class="hero-stage-inner">
+				<div class="hero-copy">
+					<h1 id="home-title" class="home-title">Files and code, handled in this tab.</h1>
 					<p class="home-lede">
-						{totalTools} local browser tools for PDF, images, data, and code.
+						{totalTools} local browser utilities for PDF, images, audio, data, and code. No uploads, no accounts, no watermarks.
 					</p>
+
 					<div class="home-search">
 						<label for="home-search" class="sidebar-search-label">Search tools</label>
 						<div class="search-wrap">
@@ -52,14 +113,73 @@ const directoryCategories = categories.filter((category) => category.id !== "pdf
 								type="search"
 								id="home-search"
 								class="search-input"
-								placeholder="Merge PDF, compress, JSON, QR"
+								placeholder="Merge PDF, compress, JSON, QR..."
 								autocomplete="off"
 								x-model="query"
 								@input="filter()"
 								aria-describedby="home-result-status"
 							/>
+							<button type="button" class="search-kbd-btn" data-open-cmdk aria-label="Open command palette">
+								<kbd class="kbd">Ctrl K</kbd>
+							</button>
 						</div>
 					</div>
+
+					<div class="hero-quick-links" aria-label="Quick tools">
+						{quickPicks.map((item) => (
+							<a href={item.href} class="quick-pill">
+								<Icon name={item.icon} />
+								<span>{item.label}</span>
+							</a>
+						))}
+					</div>
+				</div>
+
+				<div class="spotlight-card hero-launchpad">
+					<div class="launchpad-head">
+						<strong>Workbench index</strong>
+						<span>LOCAL / 100%</span>
+					</div>
+					<div class="launchpad-list">
+						{launchpadItems.map((item) => (
+							<a href={item.href} class="launchpad-row">
+								<span class="icon-socket">
+									<Icon name={item.icon} />
+								</span>
+								<span>
+									<span class="launchpad-row-title block">{item.title}</span>
+									<span class="launchpad-row-sub block">{item.sub}</span>
+								</span>
+								<span class="launchpad-count">{item.count}</span>
+							</a>
+						))}
+					</div>
+					<a href="/pdf" class="launchpad-cta">
+						<span>Open full PDF hub</span>
+						<Icon name="arrow-right" class="w-4 h-4" />
+					</a>
+				</div>
+			</div>
+
+			<div class="hero-metrics" aria-label="Suite summary">
+				<div class="hero-metric">
+					<span class="crosshair crosshair--tr" aria-hidden="true"></span>
+					<span class="hero-metric-num">{totalTools}</span>
+					<span class="hero-metric-label">Browser utilities</span>
+				</div>
+				<div class="hero-metric">
+					<span class="crosshair crosshair--tr" aria-hidden="true"></span>
+					<span class="hero-metric-num">{pdfCategory.tools.length}</span>
+					<span class="hero-metric-label">PDF tools</span>
+				</div>
+				<div class="hero-metric">
+					<span class="crosshair crosshair--tr" aria-hidden="true"></span>
+					<span class="hero-metric-num">{imageCategory.tools.length}</span>
+					<span class="hero-metric-label">Image tools</span>
+				</div>
+				<div class="hero-metric">
+					<span class="hero-metric-num">0</span>
+					<span class="hero-metric-label">Files uploaded</span>
 				</div>
 			</div>
 		</section>
@@ -75,7 +195,7 @@ const directoryCategories = categories.filter((category) => category.id !== "pdf
 					</a>
 				))}
 			</nav>
-			<p class="index-bar-summary">{totalTools} tools · {categories.length} groups · No uploads</p>
+			<p class="index-bar-summary">{totalTools} tools · {categories.length} groups · Local only</p>
 		</div>
 
 		<section class="home-results" x-show="query.trim().length > 0" x-cloak aria-labelledby="results-title">
@@ -101,7 +221,7 @@ const directoryCategories = categories.filter((category) => category.id !== "pdf
 							</span>
 							<span class="result-link-name">{tool.name}</span>
 							<span class="result-link-desc">{tool.desc}</span>
-							<Icon name="arrow-right" class="ledger-row-arrow" />
+							<Icon name="external" class="card-arrow" />
 						</a>
 					);
 				})}
@@ -109,46 +229,51 @@ const directoryCategories = categories.filter((category) => category.id !== "pdf
 		</section>
 
 		<div x-show="query.trim().length === 0" id="home-directory">
-			<section class="ledger-section" id="pdf" aria-labelledby="pdf-title">
-				<div class="ledger-section-head">
-					<div class="ledger-heading-group">
-						<div class="ledger-title-line">
+			<!-- PDF: 2x2 Blueprint spotlight panels -->
+			<section class="showcase-section" id="pdf" aria-labelledby="pdf-title">
+				<div class="section-head">
+					<div class="section-heading-group">
+						<div class="section-title-line">
 							<span class="code-tile">PDF</span>
-							<h2 id="pdf-title" class="ledger-title">PDF workbench</h2>
+							<h2 id="pdf-title" class="section-title">PDF workbench</h2>
 						</div>
-						<p class="ledger-blurb">
+						<p class="section-blurb">
 							{pdfCategory.tools.length} tools for pages, OCR, forms, conversion, signatures, and passwords.
 						</p>
 					</div>
-					<a class="ledger-action" href="/pdf">
+					<a class="section-action" href="/pdf">
 						<span>Open PDF hub</span>
 						<Icon name="arrow-right" />
 					</a>
 				</div>
 
-				<div class="pdf-ledger-grid">
+				<div class="bp-grid">
 					{pdfGroups.map((group, groupIndex) => {
 						const groupTools = toolsByPdfGroup(group.id);
 						return (
-							<div>
-								<div class="pdf-group-head">
-									<h3 class="pdf-group-title">
-										<span>{String(groupIndex + 1).padStart(2, "0")}</span>
-										{group.label}
-									</h3>
-									<span class="pdf-group-count">{groupTools.length}</span>
+							<div class="spotlight-card">
+								<BlueprintDiagram kind={pdfDiagramMap[group.id]} />
+								<div class="bp-panel-head">
+									<div class="bp-panel-title-wrap">
+										<h3 class="bp-panel-title">
+											<span>{String(groupIndex + 1).padStart(2, "0")}</span>
+											{group.label}
+										</h3>
+										<p class="bp-panel-blurb">{group.blurb}</p>
+									</div>
+									<span class="bp-panel-count">{groupTools.length}</span>
 								</div>
-								<div class="ledger-list">
+								<div class="bp-tool-list">
 									{groupTools.map((tool) => {
 										const visual = toolVisual(tool.href);
 										return (
-											<a href={tool.href} class="ledger-row">
+											<a href={tool.href} class="bp-tool-row">
 												<span class={`tool-icon tool-icon--sm tint-${visual.tint}`}>
 													<Icon name={visual.icon} />
 												</span>
-												<span class="ledger-row-name">{tool.name}</span>
-												<span class="ledger-row-desc">{tool.desc}</span>
-												<Icon name="arrow-right" class="ledger-row-arrow" />
+												<span class="bp-tool-name">{tool.name}</span>
+												<span class="bp-tool-desc">{tool.desc}</span>
+												<Icon name="external" class="card-arrow" />
 											</a>
 										);
 									})}
@@ -159,43 +284,304 @@ const directoryCategories = categories.filter((category) => category.id !== "pdf
 				</div>
 			</section>
 
-			<div class="directory-ledger">
-				{directoryCategories.map((category) => (
-					<section
-						class="category-band"
-						id={category.id}
-						aria-labelledby={`${category.id}-title`}
+			<!-- Mid-page banner: Custom project -->
+			<aside class="spotlight-card banner-strip" aria-labelledby="banner-custom-title">
+				<div class="banner-grid-bg" aria-hidden="true"></div>
+				<span class="crosshair crosshair--tl" aria-hidden="true"></span>
+				<span class="crosshair crosshair--tr" aria-hidden="true"></span>
+				<div class="banner-strip-inner">
+					<div class="banner-strip-copy">
+						<span class="icon-socket banner-icon">
+							<Icon name="send" />
+						</span>
+						<div>
+							<h2 id="banner-custom-title" class="banner-title">Need a custom tool or web app?</h2>
+							<p class="banner-desc">
+								Internal dashboards, PDF automation, APIs, or bespoke web apps built directly with Karuhun Developer.
+							</p>
+						</div>
+					</div>
+					<a
+						href="https://t.me/bayurifkialgh"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn btn-primary banner-cta"
 					>
-						<div class="category-rail">
-							<div class="category-rail-meta">
-								<span class={`tool-icon tool-icon--sm tint-${categoryTint(category.id)}`}>
-									<Icon name={categoryIcons[category.id]} />
-								</span>
-								<span class="code-tile">{category.code}</span>
-								<span class="directory-count">{category.tools.length} tools</span>
-							</div>
-							<h2 id={`${category.id}-title`} class="directory-title">{category.label}</h2>
-							<p class="directory-blurb">{category.blurb}</p>
-						</div>
+						<span>Contact on Telegram</span>
+						<Icon name="external" class="w-4 h-4" />
+					</a>
+				</div>
+			</aside>
 
-						<div class:list={["category-rows", { "category-rows--even": category.tools.length % 2 === 0 }]}>
-							{category.tools.map((tool) => {
-								const visual = toolVisual(tool.href);
-								return (
-									<a href={tool.href} class="tool-row">
-										<span class={`tool-icon tint-${visual.tint}`}>
-											<Icon name={visual.icon} />
-										</span>
-										<span class="tool-row-name">{tool.name}</span>
-										<span class="tool-row-desc">{tool.desc}</span>
-										<Icon name="arrow-right" class="ledger-row-arrow" />
-									</a>
-								);
-							})}
+			<!-- Images: 3x4 tactile tile grid -->
+			<section class="showcase-section" id="images" aria-labelledby="images-title">
+				<div class="section-head">
+					<div class="section-heading-group">
+						<div class="section-title-line">
+							<span class="code-tile">{imageCategory.code}</span>
+							<h2 id="images-title" class="section-title">{imageCategory.label}</h2>
 						</div>
-					</section>
-				))}
-			</div>
+						<p class="section-blurb">{imageCategory.blurb}</p>
+					</div>
+					<a class="section-action" href={imageCategory.slug}>
+						<span>{imageCategory.hubLabel}</span>
+						<Icon name="arrow-right" />
+					</a>
+				</div>
+
+				<div class="tile-grid-3">
+					{imageCategory.tools.map((tool) => {
+						const visual = toolVisual(tool.href);
+						return (
+							<a href={tool.href} class="spotlight-card tile-card">
+								<div class="tile-card-top">
+									<span class="icon-socket">
+										<Icon name={visual.icon} />
+									</span>
+									<Icon name="external" class="card-arrow" />
+								</div>
+								<div class="tile-card-body">
+									<span class="tile-card-name">{tool.name}</span>
+									<span class="tile-card-desc">{tool.desc}</span>
+								</div>
+							</a>
+						);
+					})}
+				</div>
+			</section>
+
+			<!-- Audio & Video: 3 blueprint cards -->
+			<section class="showcase-section" id="media" aria-labelledby="media-title">
+				<div class="section-head">
+					<div class="section-heading-group">
+						<div class="section-title-line">
+							<span class="code-tile">{mediaCategory.code}</span>
+							<h2 id="media-title" class="section-title">{mediaCategory.label}</h2>
+						</div>
+						<p class="section-blurb">{mediaCategory.blurb}</p>
+					</div>
+					<a class="section-action" href={mediaCategory.slug}>
+						<span>{mediaCategory.hubLabel}</span>
+						<Icon name="arrow-right" />
+					</a>
+				</div>
+
+				<div class="feature-grid-3">
+					{mediaCategory.tools.map((tool) => (
+						<a href={tool.href} class="spotlight-card feature-card">
+							<BlueprintDiagram kind={mediaDiagramMap[tool.href]} />
+							<div class="feature-card-body">
+								<div class="feature-card-title-row">
+									<span class="feature-card-name">{tool.name}</span>
+									<Icon name="external" class="card-arrow" />
+								</div>
+								<span class="feature-card-desc">{tool.desc}</span>
+							</div>
+						</a>
+					))}
+				</div>
+			</section>
+
+			<!-- Text & Writing: 2-column feature pair -->
+			<section class="showcase-section" id="text" aria-labelledby="text-title">
+				<div class="section-head">
+					<div class="section-heading-group">
+						<div class="section-title-line">
+							<span class="code-tile">{textCategory.code}</span>
+							<h2 id="text-title" class="section-title">{textCategory.label}</h2>
+						</div>
+						<p class="section-blurb">{textCategory.blurb}</p>
+					</div>
+					<a class="section-action" href={textCategory.slug}>
+						<span>{textCategory.hubLabel}</span>
+						<Icon name="arrow-right" />
+					</a>
+				</div>
+
+				<div class="tile-grid-2">
+					{textCategory.tools.map((tool) => {
+						const visual = toolVisual(tool.href);
+						return (
+							<a href={tool.href} class="spotlight-card tile-card">
+								<div class="tile-card-top">
+									<span class="icon-socket">
+										<Icon name={visual.icon} />
+									</span>
+									<Icon name="external" class="card-arrow" />
+								</div>
+								<div class="tile-card-body">
+									<span class="tile-card-name">{tool.name}</span>
+									<span class="tile-card-desc">{tool.desc}</span>
+								</div>
+							</a>
+						);
+					})}
+				</div>
+			</section>
+
+			<!-- Data & Developer: terminal ledger -->
+			<section class="showcase-section" id="data" aria-labelledby="data-title">
+				<div class="section-head">
+					<div class="section-heading-group">
+						<div class="section-title-line">
+							<span class="code-tile">{dataCategory.code}</span>
+							<h2 id="data-title" class="section-title">{dataCategory.label}</h2>
+						</div>
+						<p class="section-blurb">{dataCategory.blurb}</p>
+					</div>
+					<a class="section-action" href={dataCategory.slug}>
+						<span>{dataCategory.hubLabel}</span>
+						<Icon name="arrow-right" />
+					</a>
+				</div>
+
+				<div class="terminal-ledger">
+					{dataCategory.tools.map((tool) => {
+						const visual = toolVisual(tool.href);
+						return (
+							<a href={tool.href} class="terminal-row">
+								<span class="icon-socket">
+									<Icon name={visual.icon} />
+								</span>
+								<span class="terminal-row-copy">
+									<span class="terminal-row-name">{tool.name}</span>
+									<span class="terminal-row-desc">{tool.desc}</span>
+								</span>
+								<span class="mono-tag">{dataTagMap[tool.href]}</span>
+								<Icon name="external" class="card-arrow" />
+							</a>
+						);
+					})}
+				</div>
+			</section>
+
+			<!-- Security & Generators: 2x2 cards with mono spec tags -->
+			<section class="showcase-section" id="security" aria-labelledby="security-title">
+				<div class="section-head">
+					<div class="section-heading-group">
+						<div class="section-title-line">
+							<span class="code-tile">{securityCategory.code}</span>
+							<h2 id="security-title" class="section-title">{securityCategory.label}</h2>
+						</div>
+						<p class="section-blurb">{securityCategory.blurb}</p>
+					</div>
+					<a class="section-action" href={securityCategory.slug}>
+						<span>{securityCategory.hubLabel}</span>
+						<Icon name="arrow-right" />
+					</a>
+				</div>
+
+				<div class="tile-grid-2">
+					{securityCategory.tools.map((tool) => {
+						const visual = toolVisual(tool.href);
+						return (
+							<a href={tool.href} class="spotlight-card tile-card">
+								<div class="tile-card-top">
+									<span class="icon-socket">
+										<Icon name={visual.icon} />
+									</span>
+									<Icon name="external" class="card-arrow" />
+								</div>
+								<div class="tile-card-body">
+									<span class="tile-card-name">{tool.name}</span>
+									<span class="tile-card-desc">{tool.desc}</span>
+								</div>
+								<div class="tile-card-meta">
+									<span class="mono-tag">{securityTagMap[tool.href]}</span>
+								</div>
+							</a>
+						);
+					})}
+				</div>
+			</section>
+
+			<!-- QR & Barcode: 3 blueprint cards -->
+			<section class="showcase-section" id="qr" aria-labelledby="qr-title">
+				<div class="section-head">
+					<div class="section-heading-group">
+						<div class="section-title-line">
+							<span class="code-tile">{qrCategory.code}</span>
+							<h2 id="qr-title" class="section-title">{qrCategory.label}</h2>
+						</div>
+						<p class="section-blurb">{qrCategory.blurb}</p>
+					</div>
+					<a class="section-action" href={qrCategory.slug}>
+						<span>{qrCategory.hubLabel}</span>
+						<Icon name="arrow-right" />
+					</a>
+				</div>
+
+				<div class="feature-grid-3">
+					{qrCategory.tools.map((tool) => (
+						<a href={tool.href} class="spotlight-card feature-card">
+							<BlueprintDiagram kind={qrDiagramMap[tool.href]} />
+							<div class="feature-card-body">
+								<div class="feature-card-title-row">
+									<span class="feature-card-name">{tool.name}</span>
+									<Icon name="external" class="card-arrow" />
+								</div>
+								<span class="feature-card-desc">{tool.desc}</span>
+							</div>
+						</a>
+					))}
+				</div>
+			</section>
+
+			<!-- Bottom split banners: Custom project & Donate -->
+			<section class="banner-pair" aria-label="Custom projects and support">
+				<div class="spotlight-card banner-card">
+					<div class="banner-card-top">
+						<span class="icon-socket">
+							<Icon name="send" />
+						</span>
+						<span class="mono-tag">TELEGRAM</span>
+					</div>
+					<div class="banner-card-body">
+						<h2 class="banner-title">Build a custom project</h2>
+						<p class="banner-desc">
+							Have a workflow to automate, a SaaS idea, or a client tool to ship? Send a brief straight on Telegram.
+						</p>
+					</div>
+					<div class="banner-card-foot">
+						<a
+							href="https://t.me/bayurifkialgh"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="btn btn-secondary"
+						>
+							<span>t.me/bayurifkialgh</span>
+							<Icon name="external" class="w-4 h-4" />
+						</a>
+					</div>
+				</div>
+
+				<div class="banner-card banner-card--inverted">
+					<div class="banner-grid-bg banner-grid-bg--inverted" aria-hidden="true"></div>
+					<div class="banner-card-top">
+						<span class="icon-socket icon-socket--inverted">
+							<Icon name="heart" />
+						</span>
+						<span class="mono-tag mono-tag--inverted">SAWERIA</span>
+					</div>
+					<div class="banner-card-body">
+						<h2 class="banner-title">Keep all {totalTools} tools free</h2>
+						<p class="banner-desc">
+							No ads, no sign-ups, no paywalls, and no watermarks. If this tab saved you time, you can support the project here.
+						</p>
+					</div>
+					<div class="banner-card-foot">
+						<a
+							href="https://saweria.co/warukunai"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="btn btn-inverted"
+						>
+							<span>Donate on Saweria</span>
+							<Icon name="external" class="w-4 h-4" />
+						</a>
+					</div>
+				</div>
+			</section>
 		</div>
 	</div>
 

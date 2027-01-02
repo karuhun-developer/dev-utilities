@@ -63,7 +63,9 @@ export type ToolIconName =
 	| "hash"
 	| "shuffle"
 	| "id"
-	| "barcode";
+	| "barcode"
+	| "send"
+	| "heart";
 
 export type Tint = "indigo" | "cyan" | "plum" | "amber" | "teal" | "rose" | "lime";
 

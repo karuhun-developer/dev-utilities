@@ -54,13 +54,16 @@ Legacy Tailwind utility colors are remapped to these monochrome tokens, with `in
 
 ## Layout
 
-- **Shell**: sticky 56px translucent header with hairline rule, brand mark, theme toggle, GitHub, and `karuhundeveloper.com` links. Left directory rail (268px desktop, off-canvas drawer below 900px) with persistent scroll position (`sessionStorage`) and live search.
-- **Active nav marker**: subtle `--surface-2` wash with a 2px vertical ink rule on the left (replacing loud full-width solid blocks).
-- **Home (`/`)**: Index-First editorial page. Asymmetric hero row (`<h1>` left, short lede and `#home-search` right), ruled horizontal category jump bar with icons and tabular counts, full-width PDF workbench ledger organized into four single-column ruled groups, and horizontal category ledger bands (`IMG`, `AV`, `TXT`, `DEV`, `KEY`, `QR`) with zero orphan rows (2 columns strictly for even tool counts, 1 column for odd counts).
-- **PDF hub (`/pdf`)**: `<h1>` first, lede and inline metadata beneath, followed by four hairline-ruled ledger bands matching the home grammar.
+- **Shell**: sticky 56px translucent header with hairline rule, brand mark (inverted in dark mode), `Search tools (Ctrl K)` command palette trigger, theme toggle, GitHub, and `karuhundeveloper.com` links. Left directory rail (268px desktop, off-canvas drawer below 900px) with inline pre-paint restoration of scroll position and `<details>` open/closed state (`sessionStorage`), auto-scrolling the active tool into view when off-screen, and guarding against search overwriting saved scroll.
+- **Command palette (`#cmdk-dialog`)**: native `<dialog>` launcher triggered via `Ctrl+K` / `Cmd+K`, `/`, or header/hero buttons. Supports instant filtering across all 52 tools, arrow-key navigation, `Enter` to open, and `Esc` to close.
+- **Home (`/`)**: monochrome architectural workbench inspired by Vercel Geist, Linear, and Raycast:
+  - Drafting-grid hero stage with subtle SVG grain, display `<h1>`, inline search with `Ctrl K` badge, quick tool pills, interactive launchpad index panel, and a 4-column crosshair-tick metric strip (`52` utilities, `24` PDF, `12` images, `0` uploads).
+  - Horizontal category jump bar (single row on desktop, wrapping cleanly on mobile).
+  - **Varied section cadence with zero orphan rows**: **PDF** (`2×2` blueprint spotlight panels with custom monochrome SVG schematics), mid-page **Custom Project** drafting-grid banner (`t.me/bayurifkialgh`), **Images** (`3×4` tactile tile grid), **Audio & Video** (`3` blueprint cards), **Text & Writing** (`2` split cards), **Data & Developer** (terminal-style ruled ledger with mono format tags), **Security & Generators** (`2×2` spec cards), **QR & Barcode** (`3` blueprint cards), and a bottom **2-column split banner** pairing custom project inquiries (`t.me/bayurifkialgh`) with an inverted high-contrast donation card (`saweria.co/warukunai`). Global footer repeats quiet inline links on all pages.
+- **Category hubs (`/pdf`, `/images`, `/media`, `/text`, `/developer`, `/security`, `/qr`)**: shared `CategoryHub` architecture (with `pdf.astro` rendering the 2×2 blueprint panels). Each hub includes breadcrumbs, `<h1>`, inline metadata separated by `/`, category-specific layout, FAQ section, 3×2 cross-hub navigation grid, and `BreadcrumbList` + `CollectionPage`/`ItemList` + `FAQPage` JSON-LD. Every sidebar group includes an `All ... tools` link pointing to its hub.
 - **Tool pages**: `ToolHeader` places the inline icon and `<h1>` first, lede below, and quiet mono metadata underneath. Single worksheet flow: dropzone/input first, settings, primary action, result. Empty dropzone pages (such as Merge PDF) show a quiet three-column hairline facts strip beneath the dropzone.
 - **Word Counter (`/word-counter`)**: refactored onto the hairline `.metric-grid` and `.metric-pair` components to replace legacy rounded stat cards and inverted white slabs in dark mode.
-- **Iconography**: action-specific inline monochrome SVG glyphs without nested bordered boxes around every row icon.
+- **Iconography and motion**: action-specific inline monochrome SVG glyphs, cursor-tracking radial spotlight border/surface sheen (`.spotlight-card`, disabled on touch and reduced-motion), diagonal hover arrows (`↗`).
 
 ## Motion and Accessibility
 
