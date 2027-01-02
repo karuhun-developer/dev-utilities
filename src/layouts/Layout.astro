@@ -2,24 +2,41 @@
 import "../styles/global.css";
 import Icon from "../components/Icon.astro";
 import { categories, isToolActive, searchText, totalTools } from "../lib/tools";
+import { toolVisual } from "../lib/toolVisuals";
 
 interface Props {
 	title: string;
 	description?: string;
 	keywords?: string;
 	canonicalUrl?: string;
+	jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+	noindex?: boolean;
 }
 
 const {
 	title,
 	description = "Free browser tools for PDF files, images, data, and code. Files are processed on your device and are not uploaded.",
 	keywords = "pdf tools, merge pdf, image tools, developer tools, browser utilities, no upload",
-	canonicalUrl = Astro.url.href,
+	canonicalUrl,
+	jsonLd,
+	noindex = false,
 } = Astro.props;
 
 const pathname = Astro.url.pathname;
+const cleanPath = pathname.replace(/\/+$/, "") || "/";
+const siteOrigin = Astro.site?.href ?? "https://utilities.karuhundeveloper.com/";
+const resolvedCanonical = canonicalUrl ?? new URL(pathname, siteOrigin).href;
+const ogImageUrl = new URL("/logo-full.png", siteOrigin).href;
 const year = new Date().getFullYear();
-const isPdfHub = pathname.replace(/\/+$/, "") === "/pdf";
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const commandItems = categories.flatMap((category) =>
+	category.tools.map((tool) => ({
+		category,
+		tool,
+		visual: toolVisual(tool.href),
+		search: searchText(category, tool),
+	})),
+);
 const categoryIcons = {
 	pdf: "file",
 	images: "image",
@@ -53,23 +70,30 @@ const categoryIcons = {
 		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
 		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link rel="alternate" type="text/plain" title="Karuhun DevUtils LLM Context" href="/llms.txt" />
 
 		<title>{title} | Karuhun DevUtils</title>
 		<meta name="description" content={description} />
 		<meta name="keywords" content={keywords} />
-		<link rel="canonical" href={canonicalUrl} />
+		<meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
+		<link rel="canonical" href={resolvedCanonical} />
 
+		<meta property="og:site_name" content="Karuhun DevUtils" />
 		<meta property="og:type" content="website" />
-		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:url" content={resolvedCanonical} />
 		<meta property="og:title" content={`${title} | Karuhun DevUtils`} />
 		<meta property="og:description" content={description} />
-		<meta property="og:image" content="/logo-full.png" />
+		<meta property="og:image" content={ogImageUrl} />
 
 		<meta property="twitter:card" content="summary_large_image" />
-		<meta property="twitter:url" content={canonicalUrl} />
+		<meta property="twitter:url" content={resolvedCanonical} />
 		<meta property="twitter:title" content={`${title} | Karuhun DevUtils`} />
 		<meta property="twitter:description" content={description} />
-		<meta property="twitter:image" content="/logo-full.png" />
+		<meta property="twitter:image" content={ogImageUrl} />
+
+		{jsonLdList.map((schema) => (
+			<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+		))}
 	</head>
 	<body
 		class="site-body min-h-screen"
@@ -98,6 +122,18 @@ const categoryIcons = {
 				</a>
 
 				<div class="header-actions">
+					<button
+						type="button"
+						class="cmdk-trigger"
+						id="cmdk-trigger"
+						aria-label={`Search ${totalTools} tools (Ctrl+K)`}
+						aria-haspopup="dialog"
+						aria-controls="cmdk-dialog"
+					>
+						<Icon name="search" class="w-4 h-4" />
+						<span class="cmdk-trigger-label">Search tools</span>
+						<kbd class="kbd">Ctrl K</kbd>
+					</button>
 					<button
 						type="button"
 						class="theme-toggle"
@@ -171,7 +207,7 @@ const categoryIcons = {
 						</p>
 
 						{categories.map((category) => (
-							<details class="nav-group" data-nav-group open>
+							<details class="nav-group" data-nav-group={category.id} open>
 								<summary>
 									<span class="nav-group-icon">
 										<Icon name={categoryIcons[category.id]} class="w-4 h-4" />
@@ -180,16 +216,14 @@ const categoryIcons = {
 									<span class="nav-count">{category.tools.length}</span>
 								</summary>
 								<div class="nav-links">
-									{category.id === "pdf" && (
-										<a
-											href="/pdf"
-											class="nav-link"
-											aria-current={isPdfHub ? "page" : undefined}
-											data-nav-aux
-										>
-											All PDF tools
-										</a>
-									)}
+									<a
+										href={category.slug}
+										class="nav-link"
+										aria-current={cleanPath === category.slug ? "page" : undefined}
+										data-nav-aux
+									>
+										{category.hubLabel}
+									</a>
 									{category.tools.map((tool) => (
 										<a
 											href={tool.href}
@@ -205,6 +239,61 @@ const categoryIcons = {
 							</details>
 						))}
 					</nav>
+					<script is:inline>
+						(function () {
+							try {
+								var nav = document.querySelector(".sidebar-nav");
+								if (!nav) return;
+
+								var rawGroups = sessionStorage.getItem("karuhun-nav-groups");
+								if (rawGroups) {
+									var groupState = JSON.parse(rawGroups);
+									if (groupState && typeof groupState === "object") {
+										nav.querySelectorAll("[data-nav-group]").forEach(function (el) {
+											var id = el.getAttribute("data-nav-group");
+											if (id && Object.prototype.hasOwnProperty.call(groupState, id)) {
+												el.open = Boolean(groupState[id]);
+											}
+										});
+									}
+								}
+
+								var active = nav.querySelector('[aria-current="page"]');
+								if (active) {
+									var parentGroup = active.closest("[data-nav-group]");
+									if (parentGroup) parentGroup.open = true;
+								}
+
+								var rawScroll = sessionStorage.getItem("karuhun-sidebar-scroll");
+								var parsedScroll = rawScroll !== null ? Number(rawScroll) : NaN;
+								var hasSavedScroll = Number.isFinite(parsedScroll) && parsedScroll >= 0;
+
+								if (hasSavedScroll) {
+									nav.scrollTop = parsedScroll;
+								}
+
+								if (active && nav.clientHeight > 0) {
+									var navRect = nav.getBoundingClientRect();
+									var activeRect = active.getBoundingClientRect();
+									var outOfView =
+										activeRect.top < navRect.top + 8 ||
+										activeRect.bottom > navRect.bottom - 8;
+									if (!hasSavedScroll || outOfView) {
+										var target =
+											nav.scrollTop +
+											(activeRect.top - navRect.top) -
+											nav.clientHeight / 2 +
+											activeRect.height / 2;
+										nav.scrollTop = Math.max(0, target);
+									}
+								}
+
+								window.__karuhunNavRestored = true;
+							} catch (error) {
+								// Ignore storage or layout errors; navigation still works.
+							}
+						})();
+					</script>
 				</div>
 			</aside>
 
@@ -212,10 +301,62 @@ const categoryIcons = {
 				<slot />
 				<footer class="site-footer">
 					<span>© {year} Karuhun DevUtils. Files stay in your browser.</span>
-					<a href="https://karuhundeveloper.com" target="_blank" rel="noopener noreferrer" class="link">karuhundeveloper.com</a>
+					<div class="footer-links">
+						<a href="https://t.me/bayurifkialgh" target="_blank" rel="noopener noreferrer" class="link">Custom project</a>
+						<a href="https://saweria.co/warukunai" target="_blank" rel="noopener noreferrer" class="link">Donate</a>
+						<a href="https://karuhundeveloper.com" target="_blank" rel="noopener noreferrer" class="link">karuhundeveloper.com</a>
+					</div>
 				</footer>
 			</main>
 		</div>
+
+		<dialog id="cmdk-dialog" class="cmdk-dialog" aria-label="Search tools">
+			<div class="cmdk-shell">
+				<div class="cmdk-head">
+					<Icon name="search" class="cmdk-search-icon" />
+					<input
+						type="search"
+						id="cmdk-input"
+						class="cmdk-input"
+						placeholder={`Jump to any of ${totalTools} tools...`}
+						autocomplete="off"
+						aria-label="Search all tools"
+						aria-controls="cmdk-list"
+					/>
+					<button type="button" class="cmdk-close" id="cmdk-close" aria-label="Close command palette">
+						<kbd class="kbd">Esc</kbd>
+					</button>
+				</div>
+				<div class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Tools">
+					{commandItems.map(({ category, tool, visual, search }) => (
+						<a
+							href={tool.href}
+							class="cmdk-item"
+							role="option"
+							data-cmdk-item
+							data-search={search}
+						>
+							<span class={`tool-icon tool-icon--sm tint-${visual.tint}`}>
+								<Icon name={visual.icon} />
+							</span>
+							<span class="cmdk-item-copy">
+								<span class="cmdk-item-name">{tool.name}</span>
+								<span class="cmdk-item-desc">{tool.desc}</span>
+							</span>
+							<span class="code-tile">{category.code}</span>
+						</a>
+					))}
+					<p id="cmdk-empty" class="cmdk-empty" hidden>
+						No tool matches that query. Try PDF, image, JSON, or QR.
+					</p>
+				</div>
+				<div class="cmdk-foot">
+					<span><kbd class="kbd">↑↓</kbd> Navigate</span>
+					<span><kbd class="kbd">Enter</kbd> Open</span>
+					<span id="cmdk-status" class="mono">{totalTools} tools</span>
+				</div>
+			</div>
+		</dialog>
 
 		<script>
 			import { initShell } from "../scripts/shell";
