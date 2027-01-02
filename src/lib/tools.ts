@@ -16,9 +16,15 @@ export interface PdfGroup {
 
 export interface ToolCategory {
 	id: string;
+	slug: string;
 	code: string;
 	label: string;
+	hubLabel: string;
 	blurb: string;
+	seoTitle: string;
+	seoDescription: string;
+	seoKeywords: string;
+	faq: { q: string; a: string }[];
 	tools: Tool[];
 }
 
@@ -48,9 +54,19 @@ export const pdfGroups: PdfGroup[] = [
 export const categories: ToolCategory[] = [
 	{
 		id: "pdf",
+		slug: "/pdf",
 		code: "PDF",
 		label: "PDF workbench",
+		hubLabel: "All PDF tools",
 		blurb: "Every PDF tool runs in this tab. Files are not uploaded.",
+		seoTitle: "Free Online PDF Tools — Merge, Split, Compress, OCR & Sign",
+		seoDescription: "Use 24 free browser-based PDF tools to merge, split, compress, edit, OCR, sign, fill forms, redact, and protect PDFs locally with zero uploads or watermarks.",
+		seoKeywords: "pdf tools, merge pdf, split pdf, compress pdf, ocr pdf, redact pdf, fill pdf form, sign pdf, protect pdf, unlock pdf, pdf to images, pdf to word, free pdf tools, no upload pdf",
+		faq: [
+			{ q: "Are my PDF files uploaded to a server?", a: "No. Every PDF tool processes the file directly inside your browser tab using local memory. Closing or refreshing the page clears all data." },
+			{ q: "Is there a file count limit or watermark?", a: "No. All 24 PDF tools are free to use without accounts, daily quotas, ads, or watermarks added to output documents." },
+			{ q: "Does OCR PDF support Indonesian and English?", a: "Yes. OCR runs locally in the browser with bundled English and Indonesian trained data to add a searchable text layer to scanned PDFs." },
+		],
 		tools: [
 			{
 				href: "/merge-pdf",
@@ -224,9 +240,19 @@ export const categories: ToolCategory[] = [
 	},
 	{
 		id: "images",
+		slug: "/images",
 		code: "IMG",
 		label: "Images",
+		hubLabel: "All Image tools",
 		blurb: "Convert, crop, resize, and clean up still images.",
+		seoTitle: "Free Online Image Tools — Remove BG, Convert, Resize & Crop",
+		seoDescription: "12 free browser image tools: AI background remover, JPG/PNG/WebP/ICO converter, resizer, cropper, SVG tracer, image stitcher, watermark, and Base64 encoder. No uploads.",
+		seoKeywords: "image tools, remove background, image converter, resize image, scale image, crop image, trim image, image to svg, image to base64, merge images, image watermark, placeholder generator, grayscale image",
+		faq: [
+			{ q: "Do these image tools upload photos to a server?", a: "No. Conversion, resizing, cropping, tracing, and AI background removal run locally on your device inside the browser tab." },
+			{ q: "Which image formats are supported?", a: "The converter and tools support common formats including JPG, PNG, WebP, GIF, BMP, and ICO depending on browser canvas support." },
+			{ q: "How does AI background removal work offline?", a: "It downloads a local model (~10MB) on first use and runs inference in your browser using WebGPU when available or CPU WebAssembly as fallback." },
+		],
 		tools: [
 			{
 				href: "/remove-bg",
@@ -304,9 +330,19 @@ export const categories: ToolCategory[] = [
 	},
 	{
 		id: "media",
+		slug: "/media",
 		code: "AV",
 		label: "Audio & Video",
+		hubLabel: "All Audio & Video tools",
 		blurb: "Work with video frames, backgrounds, and speech.",
+		seoTitle: "Free Audio & Video Tools — Remove Video BG, Frames & SRT",
+		seoDescription: "Browser-based audio and video tools: remove video backgrounds with chroma key or local matting, extract video frames as PNG/WebP, and transcribe audio to SRT subtitles with local Whisper.",
+		seoKeywords: "audio video tools, remove video background, transparent webm, chroma key online, video to frames, extract video snapshots, audio to srt, whisper transcribe browser, subtitle generator",
+		faq: [
+			{ q: "Is audio or video sent to a cloud API for transcription?", a: "No. Audio to SRT runs Whisper locally inside a browser worker so recordings stay on your machine." },
+			{ q: "Can I extract exact video frames without re-uploading?", a: "Yes. Load your video locally, capture single snapshots at the current timestamp, or extract frames in bulk as WebP, PNG, or JPG." },
+			{ q: "What format does video background removal export?", a: "It exports transparent WebM directly in the browser using either local matting or chroma key settings." },
+		],
 		tools: [
 			{
 				href: "/remove-video-bg",
@@ -330,9 +366,18 @@ export const categories: ToolCategory[] = [
 	},
 	{
 		id: "text",
+		slug: "/text",
 		code: "TXT",
 		label: "Text & Writing",
+		hubLabel: "All Text tools",
 		blurb: "Count, shape, and reuse written text.",
+		seoTitle: "Free Text & Writing Tools — Word Counter & Template Editor",
+		seoDescription: "Free browser text utilities to count words, characters, sentences, paragraphs, and reading time, or build reusable text templates with dynamic variables saved locally.",
+		seoKeywords: "text tools, word counter, character counter, reading time calculator, speaking time, text template editor, reusable message template, writing utilities",
+		faq: [
+			{ q: "Where are my saved text templates stored?", a: "Templates are stored locally inside your browser storage on this device and are never synced to an external server." },
+			{ q: "How are reading and speaking times calculated?", a: "Word Counter estimates reading time at 238 words per minute and speaking time at 150 words per minute." },
+		],
 		tools: [
 			{
 				href: "/word-counter",
@@ -350,9 +395,18 @@ export const categories: ToolCategory[] = [
 	},
 	{
 		id: "data",
+		slug: "/developer",
 		code: "DEV",
 		label: "Data & Developer",
+		hubLabel: "All Developer tools",
 		blurb: "Format, convert, and inspect structured data.",
+		seoTitle: "Free Developer & Data Tools — JSON, CSV, Timestamp & URL",
+		seoDescription: "Fast local developer utilities: format and validate JSON, convert JSON arrays to CSV and back, translate Unix timestamps to UTC/local time, and encode or decode URL strings.",
+		seoKeywords: "developer tools, dev utils, json formatter, json validator, json minify, json to csv, csv to json, unix timestamp converter, url encode decode, browser developer utilities",
+		faq: [
+			{ q: "Is sensitive JSON or payload data kept private?", a: "Yes. Formatting, minifying, CSV conversion, timestamp parsing, and URL encoding all happen strictly in client-side JavaScript." },
+			{ q: "Can JSON to CSV convert in both directions?", a: "Yes. Convert structured JSON arrays into downloadable CSV tables and parse CSV back into formatted JSON." },
+		],
 		tools: [
 			{
 				href: "/json-formatter",
@@ -382,9 +436,18 @@ export const categories: ToolCategory[] = [
 	},
 	{
 		id: "security",
+		slug: "/security",
 		code: "KEY",
 		label: "Security & Generators",
+		hubLabel: "All Security tools",
 		blurb: "Hash, validate, and generate identifiers and secrets.",
+		seoTitle: "Free Security & Generator Tools — Hash, Bcrypt, String & UUID",
+		seoDescription: "Client-side security and identifier tools: compute MD5/SHA-1/SHA-256/SHA-512 hashes, generate and verify Bcrypt digests, create random passwords, and generate UUID v4.",
+		seoKeywords: "security tools, hash generator, sha256 generator, md5 generator, bcrypt generator, bcrypt verify, random string generator, password generator, uuid generator v4, guid generator",
+		faq: [
+			{ q: "Are generated passwords, UUIDs, or Bcrypt inputs logged?", a: "No. Everything is computed locally inside your browser tab with zero network requests for your inputs or generated output." },
+			{ q: "Which hash algorithms are included?", a: "Hash Generator supports MD5, SHA-1, SHA-256, and SHA-512 with digest comparison, and Bcrypt Generator supports custom salt rounds and verification." },
+		],
 		tools: [
 			{
 				href: "/hash-generator",
@@ -414,9 +477,18 @@ export const categories: ToolCategory[] = [
 	},
 	{
 		id: "qr",
+		slug: "/qr",
 		code: "QR",
 		label: "QR & Barcode",
+		hubLabel: "All QR & Barcode tools",
 		blurb: "Create and read scannable codes.",
+		seoTitle: "Free QR Code & Barcode Tools — Generate, Scan & Export",
+		seoDescription: "Create QR codes as PNG, scan QR codes from an image or live camera, and generate CODE128, EAN, and UPC barcodes as PNG or SVG right in your browser.",
+		seoKeywords: "qr code tools, qr code generator, qr code reader, scan qr online, camera qr scanner, barcode generator, code128 generator, ean barcode, upc barcode, free qr tools",
+		faq: [
+			{ q: "Can QR Code Reader scan directly from a webcam or phone camera?", a: "Yes. You can either upload an image containing a QR code or use live camera scanning inside the browser." },
+			{ q: "Which barcode symbologies are supported?", a: "Barcode Generator creates CODE128, EAN, and UPC barcodes exportable as PNG or SVG." },
+		],
 		tools: [
 			{
 				href: "/qr-generator",
@@ -458,4 +530,10 @@ export function toolsByPdfGroup(groupId: PdfGroupId): Tool[] {
 export function isToolActive(pathname: string, href: string): boolean {
 	const clean = pathname.replace(/\/+$/, "") || "/";
 	return clean === href;
+}
+
+export function getCategoryById(id: string): ToolCategory {
+	const match = categories.find((category) => category.id === id);
+	if (!match) throw new Error(`Unknown tool category: ${id}`);
+	return match;
 }

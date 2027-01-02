@@ -1,23 +1,46 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Icon from "../components/Icon.astro";
-import { pdfCategory, pdfGroups, toolsByPdfGroup } from "../lib/tools";
-import { groupTint, toolVisual } from "../lib/toolVisuals";
+import BlueprintDiagram from "../components/BlueprintDiagram.astro";
+import { categories, pdfCategory, pdfGroups, toolsByPdfGroup } from "../lib/tools";
+import { toolVisual } from "../lib/toolVisuals";
+import { buildCategoryJsonLd } from "../lib/seo";
 
-const groupIcons = {
-	organize: "file",
-	convert: "rotate-right",
-	edit: "scissors",
-	secure: "shield",
+const siblingCategories = categories.filter((item) => item.id !== "pdf");
+
+const pdfDiagramMap = {
+	organize: "pdf-organize",
+	convert: "pdf-convert",
+	edit: "pdf-edit",
+	secure: "pdf-secure",
 } as const;
+
+const categoryIcons = {
+	pdf: "file",
+	images: "image",
+	media: "film",
+	text: "type",
+	data: "braces",
+	security: "key",
+	qr: "qr",
+} as const;
+
+const jsonLd = buildCategoryJsonLd(pdfCategory, Astro.site);
 ---
 
 <Layout
-	title="PDF Tools"
-	description="Merge, split, compress, edit, sign, OCR, redact, and protect PDF files in your browser. Free, no upload, no watermark, no account."
-	keywords="pdf tools, merge pdf, split pdf, compress pdf, ocr pdf, redact pdf, fill pdf form, sign pdf, protect pdf, free pdf tools"
+	title={pdfCategory.seoTitle}
+	description={pdfCategory.seoDescription}
+	keywords={pdfCategory.seoKeywords}
+	jsonLd={jsonLd}
 >
 	<div class="hub">
+		<nav class="breadcrumbs" aria-label="Breadcrumb">
+			<a href="/">Home</a>
+			<span class="tool-meta-sep" aria-hidden="true">/</span>
+			<span aria-current="page">PDF tools</span>
+		</nav>
+
 		<header class="tool-head">
 			<div class="tool-head-row">
 				<span class="tool-icon tool-icon--lg tint-indigo">
@@ -25,9 +48,7 @@ const groupIcons = {
 				</span>
 				<h1>PDF tools</h1>
 			</div>
-			<p class="tool-lede">
-				All {pdfCategory.tools.length} PDF tools run inside this browser tab with no uploads or watermarks.
-			</p>
+			<p class="tool-lede">{pdfCategory.seoDescription}</p>
 			<div class="tool-meta">
 				<span class="code-tile">PDF</span>
 				<span>{pdfCategory.tools.length} tools</span>
@@ -38,34 +59,34 @@ const groupIcons = {
 			</div>
 		</header>
 
-		<div class="hub-ledger">
+		<div class="bp-grid">
 			{pdfGroups.map((group, index) => {
 				const groupTools = toolsByPdfGroup(group.id);
 				return (
-					<section class="hub-group" aria-labelledby={`hub-${group.id}`}>
-						<div class="hub-group-rail">
-							<div class="hub-group-meta">
-								<span class={`tool-icon tool-icon--sm tint-${groupTint(group.id)}`}>
-									<Icon name={groupIcons[group.id]} />
-								</span>
-								<span>{String(index + 1).padStart(2, "0")}</span>
-								<span>{groupTools.length} tools</span>
+					<section class="spotlight-card" aria-labelledby={`hub-${group.id}`}>
+						<BlueprintDiagram kind={pdfDiagramMap[group.id]} />
+						<div class="bp-panel-head">
+							<div class="bp-panel-title-wrap">
+								<h2 id={`hub-${group.id}`} class="bp-panel-title">
+									<span>{String(index + 1).padStart(2, "0")}</span>
+									{group.label}
+								</h2>
+								<p class="bp-panel-blurb">{group.blurb}</p>
 							</div>
-							<h2 id={`hub-${group.id}`} class="hub-group-title">{group.label}</h2>
-							<p class="hub-group-blurb">{group.blurb}</p>
+							<span class="bp-panel-count">{groupTools.length}</span>
 						</div>
 
-						<div class:list={["hub-group-links", { "hub-group-links--even": groupTools.length % 2 === 0 }]}>
+						<div class="bp-tool-list">
 							{groupTools.map((tool) => {
 								const visual = toolVisual(tool.href);
 								return (
-									<a href={tool.href} class="tool-row">
-										<span class={`tool-icon tint-${visual.tint}`}>
+									<a href={tool.href} class="bp-tool-row">
+										<span class={`tool-icon tool-icon--sm tint-${visual.tint}`}>
 											<Icon name={visual.icon} />
 										</span>
-										<span class="tool-row-name">{tool.name}</span>
-										<span class="tool-row-desc">{tool.desc}</span>
-										<Icon name="arrow-right" class="ledger-row-arrow" />
+										<span class="bp-tool-name">{tool.name}</span>
+										<span class="bp-tool-desc">{tool.desc}</span>
+										<Icon name="external" class="card-arrow" />
 									</a>
 								);
 							})}
@@ -75,8 +96,34 @@ const groupIcons = {
 			})}
 		</div>
 
-		<div class="notice" style="margin-top: 28px">
-			<strong>How files are handled.</strong> Each tool reads the file you choose directly in this tab, builds the result in memory, and offers it as a download. Nothing is sent to a server. Closing or refreshing the page clears everything.
-		</div>
+		<section class="hub-faq" aria-labelledby="hub-faq-title">
+			<h2 id="hub-faq-title" class="section-title">Frequently asked questions</h2>
+			<div class="faq-list">
+				{pdfCategory.faq.map((entry) => (
+					<div class="faq-item">
+						<h3 class="faq-q">{entry.q}</h3>
+						<p class="faq-a">{entry.a}</p>
+					</div>
+				))}
+			</div>
+		</section>
+
+		<section class="hub-others" aria-labelledby="hub-others-title">
+			<h2 id="hub-others-title" class="section-title">Browse other categories</h2>
+			<div class="tile-grid-3">
+				{siblingCategories.map((item) => (
+					<a href={item.slug} class="spotlight-card other-hub-card">
+						<span class="icon-socket">
+							<Icon name={categoryIcons[item.id as keyof typeof categoryIcons]} />
+						</span>
+						<span class="other-hub-copy">
+							<span class="other-hub-name">{item.label}</span>
+							<span class="other-hub-count">{item.tools.length} tools</span>
+						</span>
+						<Icon name="arrow-right" class="card-arrow" />
+					</a>
+				))}
+			</div>
+		</section>
 	</div>
 </Layout>

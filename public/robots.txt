@@ -1,4 +1,32 @@
 User-agent: *
 Allow: /
 
+# Explicitly allow AI search and retrieval crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# Sitemap & LLM context
 Sitemap: https://utilities.karuhundeveloper.com/sitemap-index.xml
+# llms.txt: https://utilities.karuhundeveloper.com/llms.txt
+# llms-full.txt: https://utilities.karuhundeveloper.com/llms-full.txt

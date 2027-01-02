@@ -1,0 +1,240 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Icon from "./Icon.astro";
+import BlueprintDiagram from "./BlueprintDiagram.astro";
+import { categories, type ToolCategory } from "../lib/tools";
+import { categoryTint, toolVisual } from "../lib/toolVisuals";
+import { buildCategoryJsonLd } from "../lib/seo";
+
+interface Props {
+	category: ToolCategory;
+}
+
+const { category } = Astro.props;
+const siblingCategories = categories.filter((item) => item.id !== category.id);
+
+const categoryIcons = {
+	pdf: "file",
+	images: "image",
+	media: "film",
+	text: "type",
+	data: "braces",
+	security: "key",
+	qr: "qr",
+} as const;
+
+const mediaDiagramMap: Record<string, "media-bg" | "media-frames" | "media-audio"> = {
+	"/remove-video-bg": "media-bg",
+	"/video-to-frames": "media-frames",
+	"/audio-to-srt": "media-audio",
+};
+
+const qrDiagramMap: Record<string, "qr-code" | "qr-scan" | "barcode"> = {
+	"/qr-generator": "qr-code",
+	"/qr-reader": "qr-scan",
+	"/barcode-generator": "barcode",
+};
+
+const dataTagMap: Record<string, string> = {
+	"/json-formatter": "JSON",
+	"/json-csv-converter": "JSON / CSV",
+	"/timestamp-converter": "UNIX / UTC",
+	"/url-encode-decode": "RFC 3986",
+};
+
+const securityTagMap: Record<string, string> = {
+	"/hash-generator": "MD5 · SHA-512",
+	"/bcrypt-generator": "BCRYPT",
+	"/random-string": "CSPRNG",
+	"/uuid-generator": "RFC 4122 v4",
+};
+
+const jsonLd = buildCategoryJsonLd(category, Astro.site);
+---
+
+<Layout
+	title={category.seoTitle}
+	description={category.seoDescription}
+	keywords={category.seoKeywords}
+	jsonLd={jsonLd}
+>
+	<div class="hub">
+		<nav class="breadcrumbs" aria-label="Breadcrumb">
+			<a href="/">Home</a>
+			<span class="tool-meta-sep" aria-hidden="true">/</span>
+			<span aria-current="page">{category.label}</span>
+		</nav>
+
+		<header class="tool-head">
+			<div class="tool-head-row">
+				<span class={`tool-icon tool-icon--lg tint-${categoryTint(category.id)}`}>
+					<Icon name={categoryIcons[category.id as keyof typeof categoryIcons]} />
+				</span>
+				<h1>{category.label}</h1>
+			</div>
+			<p class="tool-lede">{category.seoDescription}</p>
+			<div class="tool-meta">
+				<span class="code-tile">{category.code}</span>
+				<span>{category.tools.length} tools</span>
+				<span class="tool-meta-sep" aria-hidden="true">/</span>
+				<span>Runs locally in this tab</span>
+				<span class="tool-meta-sep" aria-hidden="true">/</span>
+				<span>Free, no account</span>
+			</div>
+		</header>
+
+		{category.id === "images" && (
+			<div class="tile-grid-3">
+				{category.tools.map((tool) => {
+					const visual = toolVisual(tool.href);
+					return (
+						<a href={tool.href} class="spotlight-card tile-card">
+							<div class="tile-card-top">
+								<span class="icon-socket">
+									<Icon name={visual.icon} />
+								</span>
+								<Icon name="external" class="card-arrow" />
+							</div>
+							<div class="tile-card-body">
+								<span class="tile-card-name">{tool.name}</span>
+								<span class="tile-card-desc">{tool.desc}</span>
+							</div>
+						</a>
+					);
+				})}
+			</div>
+		)}
+
+		{category.id === "media" && (
+			<div class="feature-grid-3">
+				{category.tools.map((tool) => (
+					<a href={tool.href} class="spotlight-card feature-card">
+						<BlueprintDiagram kind={mediaDiagramMap[tool.href]} />
+						<div class="feature-card-body">
+							<div class="feature-card-title-row">
+								<span class="feature-card-name">{tool.name}</span>
+								<Icon name="external" class="card-arrow" />
+							</div>
+							<span class="feature-card-desc">{tool.desc}</span>
+						</div>
+					</a>
+				))}
+			</div>
+		)}
+
+		{category.id === "qr" && (
+			<div class="feature-grid-3">
+				{category.tools.map((tool) => (
+					<a href={tool.href} class="spotlight-card feature-card">
+						<BlueprintDiagram kind={qrDiagramMap[tool.href]} />
+						<div class="feature-card-body">
+							<div class="feature-card-title-row">
+								<span class="feature-card-name">{tool.name}</span>
+								<Icon name="external" class="card-arrow" />
+							</div>
+							<span class="feature-card-desc">{tool.desc}</span>
+						</div>
+					</a>
+				))}
+			</div>
+		)}
+
+		{category.id === "text" && (
+			<div class="tile-grid-2">
+				{category.tools.map((tool) => {
+					const visual = toolVisual(tool.href);
+					return (
+						<a href={tool.href} class="spotlight-card tile-card">
+							<div class="tile-card-top">
+								<span class="icon-socket">
+									<Icon name={visual.icon} />
+								</span>
+								<Icon name="external" class="card-arrow" />
+							</div>
+							<div class="tile-card-body">
+								<span class="tile-card-name">{tool.name}</span>
+								<span class="tile-card-desc">{tool.desc}</span>
+							</div>
+						</a>
+					);
+				})}
+			</div>
+		)}
+
+		{category.id === "data" && (
+			<div class="terminal-ledger">
+				{category.tools.map((tool) => {
+					const visual = toolVisual(tool.href);
+					return (
+						<a href={tool.href} class="terminal-row">
+							<span class="icon-socket">
+								<Icon name={visual.icon} />
+							</span>
+							<span class="terminal-row-copy">
+								<span class="terminal-row-name">{tool.name}</span>
+								<span class="terminal-row-desc">{tool.desc}</span>
+							</span>
+							<span class="mono-tag">{dataTagMap[tool.href]}</span>
+							<Icon name="external" class="card-arrow" />
+						</a>
+					);
+				})}
+			</div>
+		)}
+
+		{category.id === "security" && (
+			<div class="tile-grid-2">
+				{category.tools.map((tool) => {
+					const visual = toolVisual(tool.href);
+					return (
+						<a href={tool.href} class="spotlight-card tile-card">
+							<div class="tile-card-top">
+								<span class="icon-socket">
+									<Icon name={visual.icon} />
+								</span>
+								<Icon name="external" class="card-arrow" />
+							</div>
+							<div class="tile-card-body">
+								<span class="tile-card-name">{tool.name}</span>
+								<span class="tile-card-desc">{tool.desc}</span>
+							</div>
+							<div class="tile-card-meta">
+								<span class="mono-tag">{securityTagMap[tool.href]}</span>
+							</div>
+						</a>
+					);
+				})}
+			</div>
+		)}
+
+		<section class="hub-faq" aria-labelledby="hub-faq-title">
+			<h2 id="hub-faq-title" class="section-title">Frequently asked questions</h2>
+			<div class="faq-list">
+				{category.faq.map((entry) => (
+					<div class="faq-item">
+						<h3 class="faq-q">{entry.q}</h3>
+						<p class="faq-a">{entry.a}</p>
+					</div>
+				))}
+			</div>
+		</section>
+
+		<section class="hub-others" aria-labelledby="hub-others-title">
+			<h2 id="hub-others-title" class="section-title">Browse other categories</h2>
+			<div class="tile-grid-3">
+				{siblingCategories.map((item) => (
+					<a href={item.slug} class="spotlight-card other-hub-card">
+						<span class="icon-socket">
+							<Icon name={categoryIcons[item.id as keyof typeof categoryIcons]} />
+						</span>
+						<span class="other-hub-copy">
+							<span class="other-hub-name">{item.label}</span>
+							<span class="other-hub-count">{item.tools.length} tools</span>
+						</span>
+						<Icon name="arrow-right" class="card-arrow" />
+					</a>
+				))}
+			</div>
+		</section>
+	</div>
+</Layout>
