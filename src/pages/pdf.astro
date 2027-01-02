@@ -19,51 +19,60 @@ const groupIcons = {
 >
 	<div class="hub">
 		<header class="tool-head">
-			<p class="tool-kicker">
-				<span class="tool-icon tool-icon--sm tint-indigo">
+			<div class="tool-head-row">
+				<span class="tool-icon tool-icon--lg tint-indigo">
 					<Icon name="file" />
 				</span>
+				<h1>PDF tools</h1>
+			</div>
+			<p class="tool-lede">
+				All {pdfCategory.tools.length} PDF tools run inside this browser tab with no uploads or watermarks.
+			</p>
+			<div class="tool-meta">
 				<span class="code-tile">PDF</span>
 				<span>{pdfCategory.tools.length} tools</span>
-			</p>
-			<h1>PDF tools</h1>
-			<p class="tool-lede">
-				Every PDF tool runs inside this browser tab. There is no upload step, no account, no daily limit, and no watermark added to your files.
-			</p>
+				<span class="tool-meta-sep" aria-hidden="true">/</span>
+				<span>{pdfGroups.length} groups</span>
+				<span class="tool-meta-sep" aria-hidden="true">/</span>
+				<span>Free, no account</span>
+			</div>
 		</header>
 
-		<div class="hub-grid">
-			{pdfGroups.map((group, index) => (
-				<section class="hub-group" aria-labelledby={`hub-${group.id}`}>
-					<div class="hub-group-head">
-						<span class={`tool-icon tool-icon--lg tint-${groupTint(group.id)}`}>
-							<Icon name={groupIcons[group.id]} />
-						</span>
-						<div class="hub-group-title-wrap">
-							<p class="tool-kicker">
+		<div class="hub-ledger">
+			{pdfGroups.map((group, index) => {
+				const groupTools = toolsByPdfGroup(group.id);
+				return (
+					<section class="hub-group" aria-labelledby={`hub-${group.id}`}>
+						<div class="hub-group-rail">
+							<div class="hub-group-meta">
+								<span class={`tool-icon tool-icon--sm tint-${groupTint(group.id)}`}>
+									<Icon name={groupIcons[group.id]} />
+								</span>
 								<span>{String(index + 1).padStart(2, "0")}</span>
-								<span>{toolsByPdfGroup(group.id).length} tools</span>
-							</p>
+								<span>{groupTools.length} tools</span>
+							</div>
 							<h2 id={`hub-${group.id}`} class="hub-group-title">{group.label}</h2>
 							<p class="hub-group-blurb">{group.blurb}</p>
 						</div>
-					</div>
-					<div class="hub-group-links">
-						{toolsByPdfGroup(group.id).map((tool) => {
-							const visual = toolVisual(tool.href);
-							return (
-								<a href={tool.href} class="tool-row">
-									<span class={`tool-icon tint-${visual.tint}`}>
-										<Icon name={visual.icon} />
-									</span>
-									<span class="tool-row-name">{tool.name}</span>
-									<span class="tool-row-desc">{tool.desc}</span>
-								</a>
-							);
-						})}
-					</div>
-				</section>
-			))}
+
+						<div class:list={["hub-group-links", { "hub-group-links--even": groupTools.length % 2 === 0 }]}>
+							{groupTools.map((tool) => {
+								const visual = toolVisual(tool.href);
+								return (
+									<a href={tool.href} class="tool-row">
+										<span class={`tool-icon tint-${visual.tint}`}>
+											<Icon name={visual.icon} />
+										</span>
+										<span class="tool-row-name">{tool.name}</span>
+										<span class="tool-row-desc">{tool.desc}</span>
+										<Icon name="arrow-right" class="ledger-row-arrow" />
+									</a>
+								);
+							})}
+						</div>
+					</section>
+				);
+			})}
 		</div>
 
 		<div class="notice" style="margin-top: 28px">

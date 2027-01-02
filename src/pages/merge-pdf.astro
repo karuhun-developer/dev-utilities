@@ -127,6 +127,21 @@ import Icon from "../components/Icon.astro";
 					<button type="button" class="btn btn-secondary" @click="clearAll()">Start over</button>
 				</div>
 			</section>
+
+			<div class="tool-facts" x-show="items.length === 0 && !result">
+				<div class="tool-fact">
+					<span class="tool-fact-label">01 / Order</span>
+					<p class="tool-fact-text">Add two or more PDFs, then move files up or down before merging.</p>
+				</div>
+				<div class="tool-fact">
+					<span class="tool-fact-label">02 / Privacy</span>
+					<p class="tool-fact-text">Pages are combined in memory inside this tab. Nothing leaves your device.</p>
+				</div>
+				<div class="tool-fact">
+					<span class="tool-fact-label">03 / Quality</span>
+					<p class="tool-fact-text">Vector text, links, and page sizes are copied directly without re-encoding.</p>
+				</div>
+			</div>
 		</div>
 	</div>
 

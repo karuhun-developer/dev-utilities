@@ -29,7 +29,6 @@ const allResults = categories.flatMap((category) =>
 	})),
 );
 const directoryCategories = categories.filter((category) => category.id !== "pdf");
-const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 ---
 
 <Layout
@@ -38,14 +37,13 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 	keywords="pdf tools, merge pdf, split pdf, compress pdf, ocr pdf, redact pdf, image tools, json formatter, qr generator, browser utilities"
 >
 	<div class="home" x-data="homeSearch()" x-init="init()">
-		<section class="bento-hero" aria-labelledby="home-title">
-			<div class="bento-tile hero-main">
+		<section class="index-hero" aria-labelledby="home-title">
+			<div class="index-hero-top">
 				<h1 id="home-title" class="home-title">Files and code, handled in this tab.</h1>
-				<p class="home-lede">
-					{totalTools} tools for PDF files, images, data, and code. Each one runs on your device, so the file you pick stays on your machine.
-				</p>
-
-				<div class="home-search-row">
+				<div class="index-hero-meta">
+					<p class="home-lede">
+						{totalTools} local browser tools for PDF, images, data, and code.
+					</p>
 					<div class="home-search">
 						<label for="home-search" class="sidebar-search-label">Search tools</label>
 						<div class="search-wrap">
@@ -54,7 +52,7 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 								type="search"
 								id="home-search"
 								class="search-input"
-								placeholder="Merge PDF, kompres, JSON, QR"
+								placeholder="Merge PDF, compress, JSON, QR"
 								autocomplete="off"
 								x-model="query"
 								@input="filter()"
@@ -62,61 +60,23 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 							/>
 						</div>
 					</div>
-
-					<nav class="home-jump" aria-label="Jump to a category">
-						<a class="jump-link" href="#pdf">PDF</a>
-						{directoryCategories.map((category) => (
-							<a class="jump-link" href={`#${category.id}`}>{category.label}</a>
-						))}
-					</nav>
 				</div>
-			</div>
-
-			<div class="bento-tile hero-canvas" aria-labelledby="canvas-title">
-				<div class="canvas-dots" aria-hidden="true"></div>
-				<div class="canvas-content">
-					<div class="canvas-head">
-						<h2 id="canvas-title" class="canvas-title">Category index</h2>
-						<p class="canvas-count"><strong>{totalTools}</strong> tools in {categories.length} categories</p>
-					</div>
-					<nav class="canvas-cats" aria-label="Categories">
-						{categories.map((category) => (
-							<a class="canvas-cat" href={`#${category.id}`}>
-								<span class={`tool-icon tool-icon--xs tint-${categoryTint(category.id)}`}>
-									<Icon name={categoryIcons[category.id]} />
-								</span>
-								<span>{category.label}</span>
-								<span class="canvas-cat-count">{category.tools.length}</span>
-							</a>
-						))}
-					</nav>
-				</div>
-			</div>
-
-			<div class="bento-tile hero-pdf" aria-labelledby="hero-pdf-title">
-				<div class="hero-pdf-head">
-					<span class="code-tile">PDF</span>
-					<h2 id="hero-pdf-title" class="hero-pdf-title">PDF workbench</h2>
-				</div>
-				<p class="hero-pdf-blurb">
-					{pdfCategory.tools.length} PDF tools for pages, forms, OCR, conversion, signatures, and passwords. Nothing is uploaded.
-				</p>
-				<div class="hero-pdf-links">
-					{quickPdfTools.map((tool) => {
-						const visual = toolVisual(tool.href);
-						return (
-							<a href={tool.href}>
-								<span class={`tool-icon tool-icon--xs tint-${visual.tint}`}>
-									<Icon name={visual.icon} />
-								</span>
-								{tool.name}
-							</a>
-						);
-					})}
-				</div>
-				<a class="hero-pdf-all link" href="/pdf">All {pdfCategory.tools.length} PDF tools</a>
 			</div>
 		</section>
+
+		<div class="index-bar" aria-labelledby="canvas-title">
+			<h2 id="canvas-title" class="index-bar-title">Category index</h2>
+			<nav class="index-jump" aria-label="Jump to a category">
+				{categories.map((category) => (
+					<a class="jump-link" href={`#${category.id}`}>
+						<Icon name={categoryIcons[category.id]} />
+						<span>{category.id === "pdf" ? "PDF" : category.label}</span>
+						<span class="jump-count">{category.tools.length}</span>
+					</a>
+				))}
+			</nav>
+			<p class="index-bar-summary">{totalTools} tools · {categories.length} groups · No uploads</p>
+		</div>
 
 		<section class="home-results" x-show="query.trim().length > 0" x-cloak aria-labelledby="results-title">
 			<div class="results-head">
@@ -127,7 +87,7 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 				No tool matches that search. Try a format such as PDF, JPG, or JSON, or an action such as merge, compress, or convert.
 			</p>
 			<div>
-				{allResults.map(({ category, tool, search }) => {
+				{allResults.map(({ tool, search }) => {
 					const visual = toolVisual(tool.href);
 					return (
 						<a
@@ -141,6 +101,7 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 							</span>
 							<span class="result-link-name">{tool.name}</span>
 							<span class="result-link-desc">{tool.desc}</span>
+							<Icon name="arrow-right" class="ledger-row-arrow" />
 						</a>
 					);
 				})}
@@ -148,66 +109,76 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 		</section>
 
 		<div x-show="query.trim().length === 0" id="home-directory">
-			<section class="pdf-band" id="pdf" aria-labelledby="pdf-title">
-				<div class="pdf-band-head">
-					<div class="pdf-band-top">
-						<span class="code-tile">PDF</span>
-						<a class="pdf-band-hub" href="/pdf">Open PDF hub</a>
+			<section class="ledger-section" id="pdf" aria-labelledby="pdf-title">
+				<div class="ledger-section-head">
+					<div class="ledger-heading-group">
+						<div class="ledger-title-line">
+							<span class="code-tile">PDF</span>
+							<h2 id="pdf-title" class="ledger-title">PDF workbench</h2>
+						</div>
+						<p class="ledger-blurb">
+							{pdfCategory.tools.length} tools for pages, OCR, forms, conversion, signatures, and passwords.
+						</p>
 					</div>
-					<h2 id="pdf-title" class="pdf-band-title">PDF workbench</h2>
-					<p class="pdf-band-blurb">
-						{pdfCategory.tools.length} PDF tools for pages, forms, OCR, conversion, signatures, and passwords. No upload, no account, no watermark added to your file.
-					</p>
+					<a class="ledger-action" href="/pdf">
+						<span>Open PDF hub</span>
+						<Icon name="arrow-right" />
+					</a>
 				</div>
 
-				<div class="pdf-band-groups">
-					{pdfGroups.map((group, groupIndex) => (
-						<div>
-							<h3 class="pdf-group-title">
-								<span>{String(groupIndex + 1).padStart(2, "0")}</span>
-								{group.label}
-							</h3>
+				<div class="pdf-ledger-grid">
+					{pdfGroups.map((group, groupIndex) => {
+						const groupTools = toolsByPdfGroup(group.id);
+						return (
 							<div>
-								{toolsByPdfGroup(group.id).map((tool) => {
-									const visual = toolVisual(tool.href);
-									return (
-										<a href={tool.href} class="band-tool">
-											<span class={`tool-icon tool-icon--sm tint-${visual.tint}`}>
-												<Icon name={visual.icon} />
-											</span>
-											<span class="band-tool-name">{tool.name}</span>
-											<span class="band-tool-desc">{tool.desc}</span>
-										</a>
-									);
-								})}
+								<div class="pdf-group-head">
+									<h3 class="pdf-group-title">
+										<span>{String(groupIndex + 1).padStart(2, "0")}</span>
+										{group.label}
+									</h3>
+									<span class="pdf-group-count">{groupTools.length}</span>
+								</div>
+								<div class="ledger-list">
+									{groupTools.map((tool) => {
+										const visual = toolVisual(tool.href);
+										return (
+											<a href={tool.href} class="ledger-row">
+												<span class={`tool-icon tool-icon--sm tint-${visual.tint}`}>
+													<Icon name={visual.icon} />
+												</span>
+												<span class="ledger-row-name">{tool.name}</span>
+												<span class="ledger-row-desc">{tool.desc}</span>
+												<Icon name="arrow-right" class="ledger-row-arrow" />
+											</a>
+										);
+									})}
+								</div>
 							</div>
-						</div>
-					))}
+						);
+					})}
 				</div>
 			</section>
 
-			<div class="bento-directory">
+			<div class="directory-ledger">
 				{directoryCategories.map((category) => (
 					<section
-						class:list={["bento-category", { "bento-category--wide": category.tools.length > 4 }]}
+						class="category-band"
 						id={category.id}
 						aria-labelledby={`${category.id}-title`}
 					>
-						<div class="bento-category-head">
-							<span class={`tool-icon tool-icon--lg tint-${categoryTint(category.id)}`}>
-								<Icon name={categoryIcons[category.id]} />
-							</span>
-							<div class="bento-category-title">
-								<h2 id={`${category.id}-title`} class="directory-title">
-									<span class="code-tile">{category.code}</span>
-									{category.label}
-								</h2>
-								<p class="directory-blurb">{category.blurb}</p>
+						<div class="category-rail">
+							<div class="category-rail-meta">
+								<span class={`tool-icon tool-icon--sm tint-${categoryTint(category.id)}`}>
+									<Icon name={categoryIcons[category.id]} />
+								</span>
+								<span class="code-tile">{category.code}</span>
+								<span class="directory-count">{category.tools.length} tools</span>
 							</div>
-							<span class="directory-count">{category.tools.length}</span>
+							<h2 id={`${category.id}-title`} class="directory-title">{category.label}</h2>
+							<p class="directory-blurb">{category.blurb}</p>
 						</div>
 
-						<div class="bento-category-links">
+						<div class:list={["category-rows", { "category-rows--even": category.tools.length % 2 === 0 }]}>
 							{category.tools.map((tool) => {
 								const visual = toolVisual(tool.href);
 								return (
@@ -217,6 +188,7 @@ const quickPdfTools = toolsByPdfGroup("organize").slice(0, 4);
 										</span>
 										<span class="tool-row-name">{tool.name}</span>
 										<span class="tool-row-desc">{tool.desc}</span>
+										<Icon name="arrow-right" class="ledger-row-arrow" />
 									</a>
 								);
 							})}
