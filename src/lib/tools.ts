@@ -53,6 +53,96 @@ export const pdfGroups: PdfGroup[] = [
 
 export const categories: ToolCategory[] = [
 	{
+		id: "images",
+		slug: "/images",
+		code: "IMG",
+		label: "Images",
+		hubLabel: "All Image tools",
+		blurb: "Convert, crop, resize, and clean up still images.",
+		seoTitle: "Free Online Image Tools — Remove BG, Convert, Resize & Crop",
+		seoDescription: "12 free browser image tools: AI background remover, JPG/PNG/WebP/ICO converter, resizer, cropper, SVG tracer, image stitcher, watermark, and Base64 encoder. No uploads.",
+		seoKeywords: "image tools, remove background, image converter, resize image, scale image, crop image, trim image, image to svg, image to base64, merge images, image watermark, placeholder generator, grayscale image",
+		faq: [
+			{ q: "Do these image tools upload photos to a server?", a: "No. Conversion, resizing, cropping, tracing, and AI background removal run locally on your device inside the browser tab." },
+			{ q: "Which image formats are supported?", a: "The converter and tools support common formats including JPG, PNG, WebP, GIF, BMP, and ICO depending on browser canvas support." },
+			{ q: "How does AI background removal work offline?", a: "It downloads a local model (~10MB) on first use and runs inference in your browser using WebGPU when available or CPU WebAssembly as fallback." },
+		],
+		tools: [
+			{
+				href: "/remove-bg",
+				name: "Remove Background",
+				desc: "Erase image backgrounds with a local model and CPU fallback.",
+				tags: "remove background hapus latar belakang ai cutout",
+			},
+			{
+				href: "/image-converter",
+				name: "Image Converter",
+				desc: "Convert between JPG, PNG, WebP, BMP, ICO, GIF, and more.",
+				tags: "convert image gambar jpg png webp bmp ico gif format batch",
+			},
+			{
+				href: "/resize-image",
+				name: "Resize Image",
+				desc: "Set exact pixel dimensions with an aspect ratio lock.",
+				tags: "resize ubah ukuran dimensi width height",
+			},
+			{
+				href: "/scale-image",
+				name: "Scale Image",
+				desc: "Scale up or down by percentage with a live preview.",
+				tags: "scale skala persen zoom",
+			},
+			{
+				href: "/grayscale-image",
+				name: "Grayscale Image",
+				desc: "Apply a black and white luminance filter.",
+				tags: "grayscale hitam putih filter abu",
+			},
+			{
+				href: "/image-base64",
+				name: "Image to Base64",
+				desc: "Convert images to Base64 text and back.",
+				tags: "base64 encode decode image gambar",
+			},
+			{
+				href: "/trim-image",
+				name: "Trim Image Padding",
+				desc: "Remove transparent or solid-colour borders with tolerance.",
+				tags: "trim potong padding whitespace transparent border",
+			},
+			{
+				href: "/crop-image",
+				name: "Crop Image",
+				desc: "Crop with a selection box, ratio presets, and live preview.",
+				tags: "crop potong gambar aspect ratio",
+			},
+			{
+				href: "/image-to-svg",
+				name: "Image to SVG",
+				desc: "Trace raster images into scalable vector graphics.",
+				tags: "svg vector trace raster convert",
+			},
+			{
+				href: "/merge-images",
+				name: "Merge Images",
+				desc: "Stitch photos together horizontally or vertically.",
+				tags: "merge gabung stitch join combine foto",
+			},
+			{
+				href: "/add-watermark",
+				name: "Image Watermark",
+				desc: "Add text or image watermarks with placement controls.",
+				tags: "watermark gambar teks logo foto",
+			},
+			{
+				href: "/placeholder-generator",
+				name: "Placeholder Generator",
+				desc: "Build mock images and export PNG, SVG, WebP, or Base64.",
+				tags: "placeholder dummy mock image svg png webp base64",
+			},
+		],
+	},
+	{
 		id: "pdf",
 		slug: "/pdf",
 		code: "PDF",
@@ -235,96 +325,6 @@ export const categories: ToolCategory[] = [
 				desc: "Black out private areas and flatten the marked pages.",
 				tags: "redact sensor hitamkan hapus data sensitif privasi",
 				group: "secure",
-			},
-		],
-	},
-	{
-		id: "images",
-		slug: "/images",
-		code: "IMG",
-		label: "Images",
-		hubLabel: "All Image tools",
-		blurb: "Convert, crop, resize, and clean up still images.",
-		seoTitle: "Free Online Image Tools — Remove BG, Convert, Resize & Crop",
-		seoDescription: "12 free browser image tools: AI background remover, JPG/PNG/WebP/ICO converter, resizer, cropper, SVG tracer, image stitcher, watermark, and Base64 encoder. No uploads.",
-		seoKeywords: "image tools, remove background, image converter, resize image, scale image, crop image, trim image, image to svg, image to base64, merge images, image watermark, placeholder generator, grayscale image",
-		faq: [
-			{ q: "Do these image tools upload photos to a server?", a: "No. Conversion, resizing, cropping, tracing, and AI background removal run locally on your device inside the browser tab." },
-			{ q: "Which image formats are supported?", a: "The converter and tools support common formats including JPG, PNG, WebP, GIF, BMP, and ICO depending on browser canvas support." },
-			{ q: "How does AI background removal work offline?", a: "It downloads a local model (~10MB) on first use and runs inference in your browser using WebGPU when available or CPU WebAssembly as fallback." },
-		],
-		tools: [
-			{
-				href: "/remove-bg",
-				name: "Remove Background",
-				desc: "Erase image backgrounds with a local model and CPU fallback.",
-				tags: "remove background hapus latar belakang ai cutout",
-			},
-			{
-				href: "/image-converter",
-				name: "Image Converter",
-				desc: "Convert between JPG, PNG, WebP, BMP, ICO, GIF, and more.",
-				tags: "convert image gambar jpg png webp bmp ico gif format batch",
-			},
-			{
-				href: "/resize-image",
-				name: "Resize Image",
-				desc: "Set exact pixel dimensions with an aspect ratio lock.",
-				tags: "resize ubah ukuran dimensi width height",
-			},
-			{
-				href: "/scale-image",
-				name: "Scale Image",
-				desc: "Scale up or down by percentage with a live preview.",
-				tags: "scale skala persen zoom",
-			},
-			{
-				href: "/grayscale-image",
-				name: "Grayscale Image",
-				desc: "Apply a black and white luminance filter.",
-				tags: "grayscale hitam putih filter abu",
-			},
-			{
-				href: "/image-base64",
-				name: "Image to Base64",
-				desc: "Convert images to Base64 text and back.",
-				tags: "base64 encode decode image gambar",
-			},
-			{
-				href: "/trim-image",
-				name: "Trim Image Padding",
-				desc: "Remove transparent or solid-colour borders with tolerance.",
-				tags: "trim potong padding whitespace transparent border",
-			},
-			{
-				href: "/crop-image",
-				name: "Crop Image",
-				desc: "Crop with a selection box, ratio presets, and live preview.",
-				tags: "crop potong gambar aspect ratio",
-			},
-			{
-				href: "/image-to-svg",
-				name: "Image to SVG",
-				desc: "Trace raster images into scalable vector graphics.",
-				tags: "svg vector trace raster convert",
-			},
-			{
-				href: "/merge-images",
-				name: "Merge Images",
-				desc: "Stitch photos together horizontally or vertically.",
-				tags: "merge gabung stitch join combine foto",
-			},
-			{
-				href: "/add-watermark",
-				name: "Image Watermark",
-				desc: "Add text or image watermarks with placement controls.",
-				tags: "watermark gambar teks logo foto",
-			},
-			{
-				href: "/placeholder-generator",
-				name: "Placeholder Generator",
-				desc: "Build mock images and export PNG, SVG, WebP, or Base64.",
-				tags: "placeholder dummy mock image svg png webp base64",
 			},
 		],
 	},
@@ -512,7 +512,7 @@ export const categories: ToolCategory[] = [
 	},
 ];
 
-export const pdfCategory = categories[0];
+export const pdfCategory = categories.find((category) => category.id === "pdf")!;
 
 export const totalTools = categories.reduce((sum, category) => sum + category.tools.length, 0);
 

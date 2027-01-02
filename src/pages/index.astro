@@ -79,8 +79,8 @@ const quickPicks = [
 ];
 
 const launchpadItems = [
-	{ href: "/pdf", code: "PDF", title: "PDF workbench", sub: "Merge, OCR, forms, sign, redact", count: pdfCategory.tools.length, icon: "file" as const },
 	{ href: "/images", code: "IMG", title: "Images", sub: "Convert, remove bg, crop, SVG", count: imageCategory.tools.length, icon: "image" as const },
+	{ href: "/pdf", code: "PDF", title: "PDF workbench", sub: "Merge, OCR, forms, sign, redact", count: pdfCategory.tools.length, icon: "file" as const },
 	{ href: "/media", code: "AV", title: "Audio & Video", sub: "Video matting, frames, Whisper SRT", count: mediaCategory.tools.length, icon: "film" as const },
 	{ href: "/developer", code: "DEV", title: "Data & Developer", sub: "JSON, CSV, Unix time, URL codec", count: dataCategory.tools.length, icon: "braces" as const },
 ];
@@ -229,6 +229,72 @@ const homeJsonLd = buildHomeJsonLd(Astro.site);
 		</section>
 
 		<div x-show="query.trim().length === 0" id="home-directory">
+			<!-- Images: 3x4 tactile tile grid -->
+			<section class="showcase-section" id="images" aria-labelledby="images-title">
+				<div class="section-head">
+					<div class="section-heading-group">
+						<div class="section-title-line">
+							<span class="code-tile">{imageCategory.code}</span>
+							<h2 id="images-title" class="section-title">{imageCategory.label}</h2>
+						</div>
+						<p class="section-blurb">{imageCategory.blurb}</p>
+					</div>
+					<a class="section-action" href={imageCategory.slug}>
+						<span>{imageCategory.hubLabel}</span>
+						<Icon name="arrow-right" />
+					</a>
+				</div>
+
+				<div class="tile-grid-3">
+					{imageCategory.tools.map((tool) => {
+						const visual = toolVisual(tool.href);
+						return (
+							<a href={tool.href} class="spotlight-card tile-card">
+								<div class="tile-card-top">
+									<span class="icon-socket">
+										<Icon name={visual.icon} />
+									</span>
+									<Icon name="external" class="card-arrow" />
+								</div>
+								<div class="tile-card-body">
+									<span class="tile-card-name">{tool.name}</span>
+									<span class="tile-card-desc">{tool.desc}</span>
+								</div>
+							</a>
+						);
+					})}
+				</div>
+			</section>
+
+			<!-- Mid-page banner: Custom project -->
+			<aside class="spotlight-card banner-strip" aria-labelledby="banner-custom-title">
+				<div class="banner-grid-bg" aria-hidden="true"></div>
+				<span class="crosshair crosshair--tl" aria-hidden="true"></span>
+				<span class="crosshair crosshair--tr" aria-hidden="true"></span>
+				<div class="banner-strip-inner">
+					<div class="banner-strip-copy">
+						<span class="icon-socket banner-icon">
+							<Icon name="send" />
+						</span>
+						<div>
+							<h2 id="banner-custom-title" class="banner-title">Need a custom tool or web app?</h2>
+							<p class="banner-desc">
+								Internal dashboards, PDF automation, APIs, or bespoke web apps built directly with Karuhun Developer.
+							</p>
+						</div>
+					</div>
+					<a
+						href="https://t.me/bayurifkialgh"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn btn-primary banner-cta"
+					>
+						<span>Contact on Telegram</span>
+						<Icon name="external" class="w-4 h-4" />
+					</a>
+				</div>
+			</aside>
+
 			<!-- PDF: 2x2 Blueprint spotlight panels -->
 			<section class="showcase-section" id="pdf" aria-labelledby="pdf-title">
 				<div class="section-head">
@@ -279,72 +345,6 @@ const homeJsonLd = buildHomeJsonLd(Astro.site);
 									})}
 								</div>
 							</div>
-						);
-					})}
-				</div>
-			</section>
-
-			<!-- Mid-page banner: Custom project -->
-			<aside class="spotlight-card banner-strip" aria-labelledby="banner-custom-title">
-				<div class="banner-grid-bg" aria-hidden="true"></div>
-				<span class="crosshair crosshair--tl" aria-hidden="true"></span>
-				<span class="crosshair crosshair--tr" aria-hidden="true"></span>
-				<div class="banner-strip-inner">
-					<div class="banner-strip-copy">
-						<span class="icon-socket banner-icon">
-							<Icon name="send" />
-						</span>
-						<div>
-							<h2 id="banner-custom-title" class="banner-title">Need a custom tool or web app?</h2>
-							<p class="banner-desc">
-								Internal dashboards, PDF automation, APIs, or bespoke web apps built directly with Karuhun Developer.
-							</p>
-						</div>
-					</div>
-					<a
-						href="https://t.me/bayurifkialgh"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="btn btn-primary banner-cta"
-					>
-						<span>Contact on Telegram</span>
-						<Icon name="external" class="w-4 h-4" />
-					</a>
-				</div>
-			</aside>
-
-			<!-- Images: 3x4 tactile tile grid -->
-			<section class="showcase-section" id="images" aria-labelledby="images-title">
-				<div class="section-head">
-					<div class="section-heading-group">
-						<div class="section-title-line">
-							<span class="code-tile">{imageCategory.code}</span>
-							<h2 id="images-title" class="section-title">{imageCategory.label}</h2>
-						</div>
-						<p class="section-blurb">{imageCategory.blurb}</p>
-					</div>
-					<a class="section-action" href={imageCategory.slug}>
-						<span>{imageCategory.hubLabel}</span>
-						<Icon name="arrow-right" />
-					</a>
-				</div>
-
-				<div class="tile-grid-3">
-					{imageCategory.tools.map((tool) => {
-						const visual = toolVisual(tool.href);
-						return (
-							<a href={tool.href} class="spotlight-card tile-card">
-								<div class="tile-card-top">
-									<span class="icon-socket">
-										<Icon name={visual.icon} />
-									</span>
-									<Icon name="external" class="card-arrow" />
-								</div>
-								<div class="tile-card-body">
-									<span class="tile-card-name">{tool.name}</span>
-									<span class="tile-card-desc">{tool.desc}</span>
-								</div>
-							</a>
 						);
 					})}
 				</div>
